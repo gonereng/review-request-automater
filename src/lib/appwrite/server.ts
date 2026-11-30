@@ -7,6 +7,7 @@ export const TABLES = {
   reviewRequests: "review_requests",
   optOuts: "opt_outs",
   locks: "locks",
+  rateLimits: "rate_limits",
 } as const;
 
 function required(name: string): string {

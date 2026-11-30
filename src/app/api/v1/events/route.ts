@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { adminTables } from "@/lib/appwrite/server";
 import { AppwriteIntakeRepo, getBusiness } from "@/lib/appwrite/repo";
 import { businessIdForApiKey } from "@/lib/auth/api-keys";
+import { checkRateLimits } from "@/lib/auth/rate-limit";
 import { ingestBatch, ingestEvent, summarize } from "@/lib/intake/ingest";
 import { presentResult } from "@/lib/intake/present";
 
 const MAX_BATCH = 100;
+/** Per business. A batch counts once, so bulk senders should batch. */
+const REQUESTS_PER_MINUTE = 120;
 
 const error = (status: number, message: string) => NextResponse.json({ error: message }, { status });
 
@@ -23,6 +26,13 @@ export async function POST(req: Request) {
   const db = adminTables();
   const businessId = await businessIdForApiKey(db, req.headers.get("authorization"));
   if (!businessId) return error(401, "Missing or invalid API key");
+
+  const limit = await checkRateLimits([{ key: `api:${businessId}`, limit: REQUESTS_PER_MINUTE, windowMs: 60_000 }]);
+  if (!limit.ok)
+    return NextResponse.json(
+      { error: `Too many requests: max ${REQUESTS_PER_MINUTE} per minute. Send up to ${MAX_BATCH} events per request with {"events": [...]}.` },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } },
+    );
   const business = await getBusiness(db, businessId);
   if (!business) return error(401, "API key's business no longer exists");
 

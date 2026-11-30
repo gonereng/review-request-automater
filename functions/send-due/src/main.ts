@@ -3,6 +3,7 @@
  * Bundled with esbuild (`npm run build:functions`) so it can share code with the Next.js app.
  */
 import { createTables } from "@/lib/appwrite/server";
+import { purgeExpiredRateLimits } from "@/lib/appwrite/rate-limit-store";
 import { AppwriteSenderStore } from "@/lib/appwrite/sender-store";
 import { sendersFromEnv } from "@/lib/sender/from-env";
 import { sendDueRequests } from "@/lib/sender/run";
@@ -27,8 +28,9 @@ export default async function main({ req, res, log, error }: Context) {
 
   try {
     const { sms, email, config, billingMode } = sendersFromEnv(env, log);
+    const db = createTables({ endpoint, projectId, apiKey });
     const summary = await sendDueRequests({
-      store: new AppwriteSenderStore(createTables({ endpoint, projectId, apiKey })),
+      store: new AppwriteSenderStore(db),
       sms,
       email,
       config,
@@ -36,6 +38,11 @@ export default async function main({ req, res, log, error }: Context) {
       log,
     });
     log(JSON.stringify(summary));
+    // Housekeeping: expired login/API rate-limit counters. Best effort.
+    await purgeExpiredRateLimits(db).then(
+      (n) => n && log(`Purged ${n} expired rate-limit counters`),
+      (e) => error(`Rate-limit cleanup failed: ${e}`),
+    );
     return res.json({ ok: true, summary });
   } catch (e) {
     error(e instanceof Error ? e.stack ?? e.message : String(e));

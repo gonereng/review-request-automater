@@ -109,6 +109,14 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
     ],
     indexes: [{ key: "by_business_address", type: TablesDBIndexType.Key, columns: ["businessId", "address"] }],
   },
+  [TABLES.rateLimits]: {
+    name: "Rate limits",
+    columns: [
+      { type: "int", key: "count", required: true, min: 0 },
+      { type: "datetime", key: "expiresAt", required: true },
+    ],
+    indexes: [{ key: "by_expiry", type: TablesDBIndexType.Key, columns: ["expiresAt"] }],
+  },
   [TABLES.locks]: {
     name: "Locks",
     columns: [{ type: "datetime", key: "expiresAt", required: true }],

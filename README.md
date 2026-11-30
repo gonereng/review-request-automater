@@ -101,7 +101,19 @@ All three methods end in an Appwrite session whose secret is kept in an httpOnly
 
 After sign-in, users without a business go to `/onboarding` (name, Google review link, country, time zone). Each user owns one business. Every dashboard page and action loads the business via the session (`getCurrentBusiness()`), so users only ever see their own data. The webhook API still authenticates with API keys.
 
-Appwrite doesn't rate-limit requests made with an API key, so sign-in (8 attempts per email and 30 per IP per 15 min), sign-up and magic links are rate-limited in `src/lib/auth/rate-limit.ts`. That limiter keeps its counts in memory: with several server instances, move it to a shared store.
+### Rate limits
+
+Appwrite doesn't rate-limit requests made with an API key, so the app limits them itself (`src/lib/auth/rate-limit.ts`):
+
+| What | Limit |
+|---|---|
+| Sign-in | 8 per email and 30 per IP per 15 min |
+| Sign-up | 10 per IP per hour |
+| Magic links | 3 per email and 10 per IP per 15 min |
+| Test sends | 5 per hour and 20 per day per business |
+| Webhook API | 120 requests per minute per business (a batch of up to 100 events counts once) → `429` with `Retry-After` |
+
+The counters live in the Appwrite table `rate_limits`, so every server instance shares them. Each check is one atomic `incrementRowColumn`, so concurrent requests on different servers can't both slip under the limit. Rows are keyed by a hash, so no emails or IPs are stored. The `send-due` function deletes expired counters. If the table can't be reached, requests are allowed and the error is logged (fail open). Set `RATE_LIMIT_STORE=memory` to keep counts in the process instead (tests, single-process dev).
 
 ## Settings
 

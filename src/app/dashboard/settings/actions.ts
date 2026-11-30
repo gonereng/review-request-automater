@@ -5,7 +5,7 @@ import { adminTables } from "@/lib/appwrite/server";
 import { updateBusiness } from "@/lib/appwrite/repo";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { z } from "zod";
-import { rateLimitAll } from "@/lib/auth/rate-limit";
+import { checkRateLimits } from "@/lib/auth/rate-limit";
 import { appUrl, requireUser } from "@/lib/auth/session";
 import { parseMessages, profileSchema, sendingSchema } from "@/lib/business/validation";
 import { normalizePhone } from "@/lib/intake/normalize";
@@ -77,10 +77,10 @@ export async function sendTestAction(_prev: TestSendState, form: FormData): Prom
     if (!to) return { error: "Enter a valid email address.", at: Date.now() };
   }
 
-  if (!rateLimitAll([
+  if (!(await checkRateLimits([
     { key: `test:hour:${business.id}`, limit: 5, windowMs: 3_600_000 },
     { key: `test:day:${business.id}`, limit: 20, windowMs: 86_400_000 },
-  ]))
+  ])).ok)
     return { error: "You've sent several tests recently. Please try again in an hour.", at: Date.now() };
 
   const { sms, email } = sendersFromEnv(process.env, () => {});

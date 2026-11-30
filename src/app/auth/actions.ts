@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ID, OAuthProvider } from "node-appwrite";
 import { z } from "zod";
 import { authErrorMessage, safeNext } from "@/lib/auth/helpers";
-import { rateLimitAll } from "@/lib/auth/rate-limit";
+import { checkRateLimits } from "@/lib/auth/rate-limit";
 import { adminAccount, appUrl, clientIp, destroySession, setSessionCookie } from "@/lib/auth/session";
 
 export type AuthState = { error?: string; sent?: boolean; email?: string } | null;
@@ -22,7 +22,7 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
   if (!emailSchema.safeParse(email).success || !password) return { error: "Enter your email and password.", email };
 
   const ip = await clientIp();
-  if (!rateLimitAll([{ key: `signin:ip:${ip}`, limit: 30, windowMs: 15 * MIN }, { key: `signin:email:${email}`, limit: 8, windowMs: 15 * MIN }]))
+  if (!(await checkRateLimits([{ key: `signin:ip:${ip}`, limit: 30, windowMs: 15 * MIN }, { key: `signin:email:${email}`, limit: 8, windowMs: 15 * MIN }])).ok)
     return { error: TOO_MANY, email };
 
   try {
@@ -45,7 +45,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   if (!parsed.success) return { error: parsed.error.issues[0].message, email: str(form, "email") };
   const { name, email, password } = parsed.data;
 
-  if (!rateLimitAll([{ key: `signup:ip:${await clientIp()}`, limit: 10, windowMs: 60 * MIN }])) return { error: TOO_MANY, email };
+  if (!(await checkRateLimits([{ key: `signup:ip:${await clientIp()}`, limit: 10, windowMs: 60 * MIN }])).ok) return { error: TOO_MANY, email };
 
   try {
     const account = await adminAccount();
@@ -63,7 +63,7 @@ export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<A
   if (!emailSchema.safeParse(email).success) return { error: "Enter a valid email address.", email };
 
   const ip = await clientIp();
-  if (!rateLimitAll([{ key: `link:ip:${ip}`, limit: 10, windowMs: 15 * MIN }, { key: `link:email:${email}`, limit: 3, windowMs: 15 * MIN }]))
+  if (!(await checkRateLimits([{ key: `link:ip:${ip}`, limit: 10, windowMs: 15 * MIN }, { key: `link:email:${email}`, limit: 3, windowMs: 15 * MIN }])).ok)
     return { error: TOO_MANY, email };
 
   try {
