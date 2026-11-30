@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { eventInputSchema, formatZodErrors } from "./schema";
 import { normalizeEmail, normalizePhone, parseCompletedAt } from "./normalize";
 import { computeSendAt } from "./schedule";
@@ -29,10 +29,22 @@ export function buildDedupeKey(
   return createHash("sha256").update(raw).digest("hex");
 }
 
+export const newLinkToken = () => randomBytes(9).toString("base64url");
+
 export function pickChannel(
   business: Pick<Business, "smsEnabled" | "emailEnabled">,
   contact: { phone: string | null; email: string | null; smsConsent: boolean },
+  optedOut: Set<string> = new Set(),
 ): { channel: Channel } | { skipReason: SkipReason } {
+  const smsBlocked = !!contact.phone && optedOut.has(contact.phone);
+  const emailBlocked = !!contact.email && optedOut.has(contact.email);
+  if (smsBlocked || emailBlocked) {
+    const rest = pickChannel(
+      business,
+      { ...contact, phone: smsBlocked ? null : contact.phone, email: emailBlocked ? null : contact.email },
+    );
+    return "channel" in rest ? rest : { skipReason: "opted_out" };
+  }
   if (contact.phone && contact.smsConsent && business.smsEnabled) return { channel: "sms" };
   if (contact.email && business.emailEnabled) return { channel: "email" };
   if (contact.phone && !contact.smsConsent && business.smsEnabled) return { skipReason: "no_sms_consent" };
@@ -87,7 +99,8 @@ export async function ingestEvent(
     if (recent) {
       skipReason = "asked_recently";
     } else {
-      const pick = pickChannel(business, { phone, email, smsConsent: input.smsConsent });
+      const optedOut = await repo.optedOut(business.id, [phone, email].filter((a): a is string => !!a));
+      const pick = pickChannel(business, { phone, email, smsConsent: input.smsConsent }, optedOut);
       if ("channel" in pick) channel = pick.channel;
       else skipReason = pick.skipReason;
     }
@@ -109,6 +122,7 @@ export async function ingestEvent(
     skipReason,
     staffName: input.staffName ?? null,
     serviceType: input.serviceType ?? null,
+    linkToken: newLinkToken(),
   };
 
   try {

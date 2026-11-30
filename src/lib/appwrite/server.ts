@@ -5,6 +5,8 @@ export const TABLES = {
   businesses: "businesses",
   apiKeys: "api_keys",
   reviewRequests: "review_requests",
+  optOuts: "opt_outs",
+  locks: "locks",
 } as const;
 
 function required(name: string): string {
@@ -13,11 +15,15 @@ function required(name: string): string {
   return v;
 }
 
+export function createTables(cfg: { endpoint: string; projectId: string; apiKey: string }): TablesDB {
+  return new TablesDB(new Client().setEndpoint(cfg.endpoint).setProject(cfg.projectId).setKey(cfg.apiKey));
+}
+
 /** Server-side admin client (API key). Never import this from client components. */
 export function adminTables(): TablesDB {
-  const client = new Client()
-    .setEndpoint(required("APPWRITE_ENDPOINT"))
-    .setProject(required("APPWRITE_PROJECT_ID"))
-    .setKey(required("APPWRITE_API_KEY"));
-  return new TablesDB(client);
+  return createTables({
+    endpoint: required("APPWRITE_ENDPOINT"),
+    projectId: required("APPWRITE_PROJECT_ID"),
+    apiKey: required("APPWRITE_API_KEY"),
+  });
 }

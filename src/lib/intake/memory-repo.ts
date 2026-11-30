@@ -3,6 +3,7 @@ import { DuplicateKeyError, type IntakeRepo, type NewReviewRequest, type ReviewR
 /** In-memory IntakeRepo for tests and local experiments. */
 export class MemoryIntakeRepo implements IntakeRepo {
   rows: ReviewRequest[] = [];
+  optOuts = new Set<string>(); // `${businessId}|${address}`
   private seq = 0;
 
   constructor(private clock: () => Date = () => new Date()) {}
@@ -23,9 +24,22 @@ export class MemoryIntakeRepo implements IntakeRepo {
     );
   }
 
+  async optedOut(businessId: string, addresses: string[]) {
+    return new Set(addresses.filter((a) => this.optOuts.has(`${businessId}|${a}`)));
+  }
+
   async create(data: NewReviewRequest) {
     if (this.rows.some((r) => r.dedupeKey === data.dedupeKey)) throw new DuplicateKeyError();
-    const row: ReviewRequest = { ...data, id: `req_${++this.seq}`, createdAt: this.clock() };
+    const row: ReviewRequest = {
+      ...data,
+      id: `req_${++this.seq}`,
+      createdAt: this.clock(),
+      attempts: 0,
+      sentAt: null,
+      clickedAt: null,
+      providerMessageId: null,
+      error: null,
+    };
     this.rows.push(row);
     return row;
   }

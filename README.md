@@ -9,8 +9,9 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Part | State |
 |---|---|
 | Intake: manual entry, CSV import, webhook API | ✅ built |
-| Sender (cron → Twilio / Resend) | ⏳ next |
-| Click tracking + conversion dashboard | ⏳ |
+| Sender (scheduled Appwrite Function → Twilio / Resend) | ✅ built |
+| Click tracking (`/r/…`) + email unsubscribe (`/u/…`) | ✅ built |
+| Conversion dashboard | ⏳ next |
 | Login / multi-business auth | ⏳ (dashboard uses `DEV_BUSINESS_ID` for now) |
 
 ## How intake works
@@ -30,6 +31,32 @@ webhook API ─┘   (E.164 phone, dates)    (externalId)  (90 days)   (SMS need
 - **Too old:** services more than 30 days ago are stored as skipped (useful for back-filled CSVs).
 
 Skipped rows are kept on purpose so the dashboard can show why someone wasn't asked.
+
+## How sending works
+
+The `send-due` Appwrite Function runs every 5 minutes (`src/lib/sender/run.ts`):
+
+1. Takes a lock (a row in `locks`) so two runs can never overlap.
+2. Marks requests stuck in `sending` for 15+ min as `failed`. They are **not** retried, because the customer may already have the message.
+3. For each `pending` request with `sendAt <= now`:
+   - outside the sending window (late run) → moved to the next morning
+   - re-picks the channel with current settings and opt-outs (e.g. falls back to email if the number replied STOP)
+   - marks it `sending`, sends, then `sent` (with provider message ID), or `failed` / retry
+4. Retries temporary errors (network, 429, 5xx, bad credentials) after 5 min, 30 min, 2 h and 6 h, up to 5 attempts. Permanent errors (invalid number, opted out, invalid email) fail right away.
+
+Messages contain a tracked link, `PUBLIC_APP_URL/r/<token>`. It records the first click (ignoring link-preview bots) and redirects to the business's Google review URL. Emails carry a one-click `List-Unsubscribe` header and an unsubscribe link. SMS opt-outs (STOP) are picked up from Twilio's error 21610. Opted-out addresses are skipped both at intake and at send time.
+
+Without Twilio or Resend credentials, that channel counts as disabled. Set `SENDER_MODE=log` to print messages instead of sending them.
+
+### Deploying the function
+
+```bash
+npm run build:functions                 # bundles functions/send-due/dist/main.js
+# set projectId in appwrite.json, then with the Appwrite CLI:
+appwrite push functions
+```
+
+Then add the sender variables from `.env.example` (`PUBLIC_APP_URL`, Twilio, Resend) to the function's environment variables in the Appwrite console. The function uses Appwrite's built-in per-execution API key (scopes `rows.read`, `rows.write`). To test locally instead: `SENDER_MODE=log npm run send:due`.
 
 ## Setup
 

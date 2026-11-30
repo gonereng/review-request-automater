@@ -5,6 +5,7 @@
 import { AppwriteException, ID, TablesDBIndexType, type TablesDB } from "node-appwrite";
 import { adminTables, DB_ID, TABLES } from "../src/lib/appwrite/server";
 import { createApiKey } from "../src/lib/auth/api-keys";
+import { REQUEST_STATUSES, SKIP_REASONS } from "../src/lib/intake/types";
 
 type Col =
   | { type: "string"; key: string; size: number; required?: boolean; default?: string }
@@ -62,13 +63,16 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { type: "enum", key: "channel", elements: ["sms", "email"] },
       { type: "datetime", key: "completedAt", required: true },
       { type: "datetime", key: "sendAt" },
-      { type: "enum", key: "status", elements: ["pending", "sent", "failed", "cancelled", "skipped"], required: true },
-      { type: "enum", key: "skipReason", elements: ["no_sms_consent", "no_channel", "asked_recently", "too_old"] },
+      { type: "enum", key: "status", elements: REQUEST_STATUSES, required: true },
+      { type: "enum", key: "skipReason", elements: SKIP_REASONS },
       { type: "string", key: "staffName", size: 100 },
       { type: "string", key: "serviceType", size: 100 },
-      // Filled in by the sender / click tracker later:
+      { type: "string", key: "linkToken", size: 32 },
+      // Filled in by the sender / click tracker:
+      { type: "int", key: "attempts", min: 0, max: 100, default: 0 },
       { type: "datetime", key: "sentAt" },
       { type: "datetime", key: "clickedAt" },
+      { type: "string", key: "providerMessageId", size: 64 },
       { type: "string", key: "error", size: 500 },
     ],
     indexes: [
@@ -76,8 +80,25 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { key: "by_business_phone", type: TablesDBIndexType.Key, columns: ["businessId", "phone"] },
       { key: "by_business_email", type: TablesDBIndexType.Key, columns: ["businessId", "email"] },
       { key: "due", type: TablesDBIndexType.Key, columns: ["status", "sendAt"] },
+      { key: "stuck", type: TablesDBIndexType.Key, columns: ["status", "$updatedAt"] },
+      { key: "uniq_link", type: TablesDBIndexType.Unique, columns: ["linkToken"] },
       { key: "by_business_created", type: TablesDBIndexType.Key, columns: ["businessId", "$createdAt"] },
     ],
+  },
+  [TABLES.optOuts]: {
+    name: "Opt-outs",
+    columns: [
+      { type: "string", key: "businessId", size: 36, required: true },
+      { type: "enum", key: "channel", elements: ["sms", "email"], required: true },
+      { type: "string", key: "address", size: 254, required: true },
+      { type: "string", key: "source", size: 40, required: true },
+    ],
+    indexes: [{ key: "by_business_address", type: TablesDBIndexType.Key, columns: ["businessId", "address"] }],
+  },
+  [TABLES.locks]: {
+    name: "Locks",
+    columns: [{ type: "datetime", key: "expiresAt", required: true }],
+    indexes: [],
   },
 };
 
@@ -128,7 +149,12 @@ async function main() {
     console.log(`• ${tableId}`);
     // No client-side access: every read/write goes through our server with the admin key.
     await ignoreExisting(() => db.createTable({ databaseId: DB_ID, tableId, name: t.name, permissions: [] }));
-    for (const c of t.columns) await ignoreExisting(() => createColumn(db, tableId, c));
+    for (const c of t.columns) {
+      const created = await ignoreExisting(() => createColumn(db, tableId, c));
+      // Existing enum column: make sure newly added values are allowed (migration for older setups).
+      if (!created && c.type === "enum")
+        await db.updateEnumColumn({ databaseId: DB_ID, tableId, key: c.key, elements: c.elements, required: !!c.required, xdefault: null });
+    }
     await waitForColumns(db, tableId);
     for (const i of t.indexes)
       await ignoreExisting(() => db.createIndex({ databaseId: DB_ID, tableId, key: i.key, type: i.type, columns: i.columns }));

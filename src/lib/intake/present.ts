@@ -5,6 +5,7 @@ export const SKIP_REASON_TEXT: Record<SkipReason, string> = {
   no_channel: "No usable phone or email",
   asked_recently: "Already asked recently",
   too_old: "Service is too old",
+  opted_out: "Customer opted out",
 };
 
 /** Stable public JSON shape for API responses and UI result tables. */

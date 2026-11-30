@@ -127,3 +127,17 @@ describe("parseCsv", () => {
     expect(parseCsv("foo,bar\n1,2").fileErrors).toHaveLength(2);
   });
 });
+
+describe("opt-outs", () => {
+  it("falls back to email when the phone opted out, and skips when everything did", async () => {
+    const rp = repo();
+    rp.optOuts.add("biz_1|+12125550142");
+    const r = await ingestEvent(rp, business, { customerName: "A", phone: "2125550142", email: "a@x.com", smsConsent: true }, "manual", now);
+    expect(r.status === "scheduled" && r.request.channel).toBe("email");
+    const rp2 = repo();
+    rp2.optOuts.add("biz_1|+12125550142");
+    rp2.optOuts.add("biz_1|b@x.com");
+    const r2 = await ingestEvent(rp2, business, { customerName: "B", phone: "2125550142", email: "b@x.com", smsConsent: true }, "manual", now);
+    expect(r2).toMatchObject({ status: "skipped", reason: "opted_out" });
+  });
+});

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { AppwriteException, ID, Query, type Models, type TablesDB } from "node-appwrite";
 import {
   DuplicateKeyError,
@@ -30,6 +31,12 @@ export function rowToReviewRequest(row: Row): ReviewRequest {
     skipReason: row.skipReason ?? null,
     staffName: row.staffName ?? null,
     serviceType: row.serviceType ?? null,
+    linkToken: row.linkToken,
+    attempts: row.attempts ?? 0,
+    sentAt: toDate(row.sentAt),
+    clickedAt: toDate(row.clickedAt),
+    providerMessageId: row.providerMessageId ?? null,
+    error: row.error ?? null,
     createdAt: new Date(row.$createdAt),
   };
 }
@@ -82,6 +89,10 @@ export class AppwriteIntakeRepo implements IntakeRepo {
     return res.rows[0] ? rowToReviewRequest(res.rows[0]) : null;
   }
 
+  async optedOut(businessId: string, addresses: string[]) {
+    return optedOut(this.db, businessId, addresses);
+  }
+
   async create(data: NewReviewRequest) {
     try {
       const row = await this.db.createRow({
@@ -101,6 +112,36 @@ export class AppwriteIntakeRepo implements IntakeRepo {
       throw err;
     }
   }
+}
+
+export async function optedOut(db: TablesDB, businessId: string, addresses: string[]): Promise<Set<string>> {
+  if (!addresses.length) return new Set();
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.optOuts,
+    queries: [Query.equal("businessId", businessId), Query.equal("address", addresses), Query.limit(addresses.length)],
+  });
+  return new Set(res.rows.map((r) => r.address as string));
+}
+
+/** Row ID derived from business + address, so adding the same opt-out twice is a no-op. */
+export async function addOptOut(db: TablesDB, businessId: string, channel: string, address: string, source: string) {
+  const rowId = createHash("sha256").update(`${businessId}|${address}`).digest("hex").slice(0, 36);
+  try {
+    await db.createRow({ databaseId: DB_ID, tableId: TABLES.optOuts, rowId, data: { businessId, channel, address, source } });
+  } catch (err) {
+    if (!(err instanceof AppwriteException && err.code === 409)) throw err;
+  }
+}
+
+export async function findRequestByToken(db: TablesDB, token: string): Promise<ReviewRequest | null> {
+  if (!/^[A-Za-z0-9_-]{6,32}$/.test(token)) return null;
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.reviewRequests,
+    queries: [Query.equal("linkToken", token), Query.limit(1)],
+  });
+  return res.rows[0] ? rowToReviewRequest(res.rows[0]) : null;
 }
 
 export async function getBusiness(db: TablesDB, id: string): Promise<Business | null> {

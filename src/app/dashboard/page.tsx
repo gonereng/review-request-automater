@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const statusStyle: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
+  sending: "bg-sky-100 text-sky-800",
   sent: "bg-emerald-100 text-emerald-800",
   failed: "bg-red-100 text-red-800",
   cancelled: "bg-zinc-200 text-zinc-700",
@@ -61,9 +62,23 @@ export default async function RequestsPage() {
                   <td className="px-4 py-2">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyle[r.status]}`}>{r.status}</span>
                     {r.skipReason && <div className="mt-1 text-xs text-zinc-500">{SKIP_REASON_TEXT[r.skipReason]}</div>}
+                    {r.error && r.status !== "sent" && (
+                      <div className="mt-1 max-w-xs truncate text-xs text-red-700" title={r.error}>
+                        {r.status === "pending" ? `Retrying: ${r.error}` : r.error}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
-                    {r.sendAt ? `${r.channel?.toUpperCase()} · ${fmt.format(r.sendAt)}` : "—"}
+                    {r.sentAt ? (
+                      <>
+                        {r.channel?.toUpperCase()} sent {fmt.format(r.sentAt)}
+                        {r.clickedAt && <div className="text-xs font-medium text-emerald-700">Clicked {fmt.format(r.clickedAt)}</div>}
+                      </>
+                    ) : r.sendAt ? (
+                      `${r.channel?.toUpperCase()} · ${fmt.format(r.sendAt)}`
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-4 py-2 text-zinc-500">{r.source}</td>
                 </tr>

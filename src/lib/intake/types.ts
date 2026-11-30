@@ -1,7 +1,9 @@
 export type IntakeSource = "manual" | "csv" | "webhook";
 export type Channel = "sms" | "email";
-export type RequestStatus = "pending" | "sent" | "failed" | "cancelled" | "skipped";
-export type SkipReason = "no_sms_consent" | "no_channel" | "asked_recently" | "too_old";
+export type RequestStatus = "pending" | "sending" | "sent" | "failed" | "cancelled" | "skipped";
+export const REQUEST_STATUSES: RequestStatus[] = ["pending", "sending", "sent", "failed", "cancelled", "skipped"];
+export type SkipReason = "no_sms_consent" | "no_channel" | "asked_recently" | "too_old" | "opted_out";
+export const SKIP_REASONS: SkipReason[] = ["no_sms_consent", "no_channel", "asked_recently", "too_old", "opted_out"];
 
 export interface Business {
   id: string;
@@ -39,10 +41,19 @@ export interface ReviewRequest {
   skipReason: SkipReason | null;
   staffName: string | null;
   serviceType: string | null;
+  /** Random token used in the tracked review link (/r/…) and unsubscribe link (/u/…). */
+  linkToken: string;
+  attempts: number;
+  sentAt: Date | null;
+  clickedAt: Date | null;
+  providerMessageId: string | null;
+  error: string | null;
   createdAt: Date;
 }
 
-export type NewReviewRequest = Omit<ReviewRequest, "id" | "createdAt">;
+/** Fields the sender fills in later; intake always starts them empty. */
+type SendState = "attempts" | "sentAt" | "clickedAt" | "providerMessageId" | "error";
+export type NewReviewRequest = Omit<ReviewRequest, "id" | "createdAt" | SendState>;
 
 export class DuplicateKeyError extends Error {
   constructor() {
@@ -59,6 +70,8 @@ export interface IntakeRepo {
     contact: { phone: string | null; email: string | null },
     since: Date,
   ): Promise<ReviewRequest | null>;
+  /** Which of these addresses have opted out (SMS STOP / email unsubscribe) for this business. */
+  optedOut(businessId: string, addresses: string[]): Promise<Set<string>>;
   /** Must throw DuplicateKeyError when dedupeKey already exists (race-safe uniqueness). */
   create(data: NewReviewRequest): Promise<ReviewRequest>;
 }

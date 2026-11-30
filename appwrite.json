@@ -1,0 +1,20 @@
+{
+  "projectId": "REPLACE_WITH_PROJECT_ID",
+  "functions": [
+    {
+      "$id": "send-due",
+      "name": "Send due review requests",
+      "runtime": "node-22",
+      "path": "functions/send-due",
+      "entrypoint": "dist/main.js",
+      "commands": "",
+      "execute": [],
+      "events": [],
+      "schedule": "*/5 * * * *",
+      "timeout": 300,
+      "enabled": true,
+      "logging": true,
+      "scopes": ["rows.read", "rows.write"]
+    }
+  ]
+}
