@@ -1,5 +1,5 @@
 import { getCurrentBusiness } from "@/lib/auth/current-business";
-import { appUrl } from "@/lib/auth/session";
+import { appUrl, requireUser } from "@/lib/auth/session";
 import { countryOptions, timezoneOptions } from "@/lib/business/validation";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, DEFAULT_SMS_TEMPLATE } from "@/lib/sender/templates";
 import { MessagesForm, ProfileForm, SendingForm } from "./settings-forms";
@@ -21,6 +21,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
 
 export default async function SettingsPage() {
   const b = await getCurrentBusiness();
+  const user = await requireUser();
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold">Settings</h1>
@@ -56,6 +57,7 @@ export default async function SettingsPage() {
           }}
           businessName={b.name}
           appUrl={appUrl()}
+          ownerEmail={user.email}
         />
       </Section>
     </div>

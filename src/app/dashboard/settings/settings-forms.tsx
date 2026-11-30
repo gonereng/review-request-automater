@@ -10,7 +10,7 @@ import {
   smsBody,
   smsSegments,
 } from "@/lib/sender/templates";
-import { saveMessages, saveProfile, saveSending, type SettingsState } from "./actions";
+import { saveMessages, saveProfile, saveSending, sendTestAction, type SettingsState, type TestSendState } from "./actions";
 
 const input = "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base focus:border-zinc-900 focus:outline-none";
 const label = "block space-y-1";
@@ -224,10 +224,12 @@ export function MessagesForm({
   initial,
   businessName,
   appUrl,
+  ownerEmail,
 }: {
   initial: { smsTemplate: string; emailSubject: string; emailBody: string };
   businessName: string;
   appUrl: string;
+  ownerEmail: string;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveMessages, null);
   const [sms, setSms] = useState(initial.smsTemplate);
@@ -240,67 +242,140 @@ export function MessagesForm({
   const email = useMemo(() => emailContent({ name: businessName, emailSubject: subject, emailBody: body }, SAMPLE, appUrl), [businessName, subject, body, appUrl]);
 
   return (
-    <form action={action} className="space-y-6">
-      <PlaceholderHelp />
+    <div className="space-y-6">
+      <form action={action} className="space-y-6">
+        <PlaceholderHelp />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <label className={label}>
-          <span className="flex items-baseline justify-between">
-            <span className={labelText}>Text message</span>
-            <ResetButton show={sms !== DEFAULT_SMS_TEMPLATE} onClick={() => setSms(DEFAULT_SMS_TEMPLATE)} />
-          </span>
-          <textarea name="smsTemplate" rows={5} maxLength={TEMPLATE_LIMITS.sms} value={sms} onChange={(e) => setSms(e.target.value)} className={input} />
-          <span className={hint}>“Reply STOP to opt out.” is added automatically if your text doesn&apos;t mention STOP.</span>
-        </label>
-        <div className="space-y-1">
-          <span className={labelText}>Preview</span>
-          <div className="rounded-2xl bg-zinc-100 p-3">
-            <p className="max-w-xs whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm shadow-sm">{smsPreview}</p>
-          </div>
-          <p className={`text-xs ${seg.segments > 1 ? "text-amber-700" : "text-zinc-500"}`}>
-            {seg.length} characters · {seg.segments} SMS segment{seg.segments > 1 ? "s" : ""}
-            {seg.encoding === "UCS-2" && " (special characters or emoji shorten each segment to 70 characters)"}
-            {seg.segments > 1 && ". Carriers bill each segment, so shorter is cheaper."}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           <label className={label}>
             <span className="flex items-baseline justify-between">
-              <span className={labelText}>Email subject</span>
-              <ResetButton show={subject !== DEFAULT_EMAIL_SUBJECT} onClick={() => setSubject(DEFAULT_EMAIL_SUBJECT)} />
+              <span className={labelText}>Text message</span>
+              <ResetButton show={sms !== DEFAULT_SMS_TEMPLATE} onClick={() => setSms(DEFAULT_SMS_TEMPLATE)} />
             </span>
-            <input name="emailSubject" maxLength={TEMPLATE_LIMITS.emailSubject} value={subject} onChange={(e) => setSubject(e.target.value)} className={input} />
+            <textarea name="smsTemplate" rows={5} maxLength={TEMPLATE_LIMITS.sms} value={sms} onChange={(e) => setSms(e.target.value)} className={input} />
+            <span className={hint}>“Reply STOP to opt out.” is added automatically if your text doesn&apos;t mention STOP.</span>
           </label>
-          <label className={label}>
-            <span className="flex items-baseline justify-between">
-              <span className={labelText}>Email text</span>
-              <ResetButton show={body !== DEFAULT_EMAIL_BODY} onClick={() => setBody(DEFAULT_EMAIL_BODY)} />
-            </span>
-            <textarea name="emailBody" rows={10} maxLength={TEMPLATE_LIMITS.emailBody} value={body} onChange={(e) => setBody(e.target.value)} className={input} />
-            <span className={hint}>
-              Put <code className="rounded bg-zinc-100 px-1">{"{link}"}</code> on its own line to show a “Leave a review” button there. An unsubscribe link is
-              always added at the bottom.
-            </span>
-          </label>
-        </div>
-        <div className="space-y-1">
-          <span className={labelText}>Preview</span>
-          <div className="overflow-hidden rounded-lg border border-zinc-200">
-            <div className="border-b border-zinc-200 bg-white px-3 py-2 text-sm">
-              <span className="text-zinc-500">From:</span> {businessName}
-              <br />
-              <span className="text-zinc-500">Subject:</span> <span className="font-medium">{email.subject}</span>
+          <div className="space-y-1">
+            <span className={labelText}>Preview</span>
+            <div className="rounded-2xl bg-zinc-100 p-3">
+              <p className="max-w-xs whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm shadow-sm">{smsPreview}</p>
             </div>
-            {/* Sandboxed: renders the exact email HTML without running anything. */}
-            <iframe title="Email preview" sandbox="" srcDoc={email.html} className="h-[26rem] w-full bg-zinc-100" />
+            <p className={`text-xs ${seg.segments > 1 ? "text-amber-700" : "text-zinc-500"}`}>
+              {seg.length} characters · {seg.segments} SMS segment{seg.segments > 1 ? "s" : ""}
+              {seg.encoding === "UCS-2" && " (special characters or emoji shorten each segment to 70 characters)"}
+              {seg.segments > 1 && ". Carriers bill each segment, so shorter is cheaper."}
+            </p>
           </div>
         </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-4">
+            <label className={label}>
+              <span className="flex items-baseline justify-between">
+                <span className={labelText}>Email subject</span>
+                <ResetButton show={subject !== DEFAULT_EMAIL_SUBJECT} onClick={() => setSubject(DEFAULT_EMAIL_SUBJECT)} />
+              </span>
+              <input name="emailSubject" maxLength={TEMPLATE_LIMITS.emailSubject} value={subject} onChange={(e) => setSubject(e.target.value)} className={input} />
+            </label>
+            <label className={label}>
+              <span className="flex items-baseline justify-between">
+                <span className={labelText}>Email text</span>
+                <ResetButton show={body !== DEFAULT_EMAIL_BODY} onClick={() => setBody(DEFAULT_EMAIL_BODY)} />
+              </span>
+              <textarea name="emailBody" rows={10} maxLength={TEMPLATE_LIMITS.emailBody} value={body} onChange={(e) => setBody(e.target.value)} className={input} />
+              <span className={hint}>
+                Put <code className="rounded bg-zinc-100 px-1">{"{link}"}</code> on its own line to show a “Leave a review” button there. An unsubscribe link is
+                always added at the bottom.
+              </span>
+            </label>
+          </div>
+          <div className="space-y-1">
+            <span className={labelText}>Preview</span>
+            <div className="overflow-hidden rounded-lg border border-zinc-200">
+              <div className="border-b border-zinc-200 bg-white px-3 py-2 text-sm">
+                <span className="text-zinc-500">From:</span> {businessName}
+                <br />
+                <span className="text-zinc-500">Subject:</span> <span className="font-medium">{email.subject}</span>
+              </div>
+              {/* Sandboxed: renders the exact email HTML without running anything. */}
+              <iframe title="Email preview" sandbox="" srcDoc={email.html} className="h-[26rem] w-full bg-zinc-100" />
+            </div>
+          </div>
+        </div>
+
+        <SaveBar state={state} pending={pending} />
+      </form>
+      <TestSendPanel templates={{ smsTemplate: sms, emailSubject: subject, emailBody: body }} ownerEmail={ownerEmail} />
+    </div>
+  );
+}
+
+function TestSendPanel({ templates, ownerEmail }: { templates: { smsTemplate: string; emailSubject: string; emailBody: string }; ownerEmail: string }) {
+  const [state, action, pending] = useActionState<TestSendState, FormData>(sendTestAction, null);
+  const [channel, setChannel] = useState<"email" | "sms">("email");
+  const [email, setEmail] = useState(ownerEmail);
+  const [phone, setPhone] = useState("");
+
+  return (
+    <form action={action} className="space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-4">
+      <div>
+        <h3 className="text-sm font-medium">Send a test</h3>
+        <p className={hint}>Sends the texts above to you, even if you haven&apos;t saved them yet. Tests don&apos;t show up in your stats.</p>
+      </div>
+      <input type="hidden" name="smsTemplate" value={templates.smsTemplate} />
+      <input type="hidden" name="emailSubject" value={templates.emailSubject} />
+      <input type="hidden" name="emailBody" value={templates.emailBody} />
+
+      <div className="flex gap-4 text-sm" role="radiogroup" aria-label="Test channel">
+        {(
+          [
+            ["email", "Email"],
+            ["sms", "Text message"],
+          ] as const
+        ).map(([value, text]) => (
+          <label key={value} className="flex items-center gap-2">
+            <input type="radio" name="channel" value={value} checked={channel === value} onChange={() => setChannel(value)} />
+            {text}
+          </label>
+        ))}
       </div>
 
-      <SaveBar state={state} pending={pending} />
+      <div className="flex flex-wrap gap-2">
+        {channel === "email" ? (
+          <input
+            name="to"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-label="Send test email to"
+            className={`${input} min-w-0 flex-1`}
+          />
+        ) : (
+          <input
+            name="to"
+            type="tel"
+            inputMode="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Your mobile number"
+            aria-label="Send test text to"
+            className={`${input} min-w-0 flex-1`}
+          />
+        )}
+        <button
+          disabled={pending}
+          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50"
+        >
+          {pending ? "Sending…" : "Send test"}
+        </button>
+      </div>
+
+      <p aria-live="polite" className="text-sm">
+        {!pending && state?.ok && <span className="text-emerald-700">✓ {state.message}</span>}
+        {!pending && state?.error && <span className="text-red-700">{state.error}</span>}
+      </p>
     </form>
   );
 }

@@ -4,7 +4,8 @@ const transient = (error: string): SendOutcome => ({ ok: false, permanent: false
 
 // Twilio error codes: https://www.twilio.com/docs/api/errors
 const TWILIO_OPT_OUT = new Set([21610]); // recipient replied STOP
-const TWILIO_PERMANENT = new Set([21211, 21212, 21217, 21401, 21407, 21408, 21612, 21614, 21606, 21659]);
+// 21608: trial account → unverified number; 30034: unregistered A2P 10DLC sender.
+const TWILIO_PERMANENT = new Set([21211, 21212, 21217, 21401, 21407, 21408, 21608, 21612, 21614, 21606, 21659, 30034]);
 
 export class TwilioSms implements SmsProvider {
   constructor(

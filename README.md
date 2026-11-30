@@ -110,6 +110,8 @@ Appwrite doesn't rate-limit requests made with an API key, so sign-in (8 attempt
 - **When to ask:** delay after service, sending hours, how often the same customer may be asked, SMS/email on or off. At least one channel must stay on. A new delay applies to customers added afterwards; new sending hours also apply to requests already scheduled.
 - **Messages:** SMS text, email subject and email text with `{first_name}`, `{business}` and `{link}`. There's a live preview, and an SMS segment counter because carriers bill per segment. "Reply STOP to opt out." is added to texts that don't mention STOP. In emails, a `{link}` on its own line becomes a "Leave a review" button, and an unsubscribe link is always added. Texts equal to the default are stored empty, so improvements to the defaults reach everyone who didn't customize them.
 
+**Send a test** (under Messages) sends the texts currently in the editor, saved or not, to the owner's email or a mobile number, through the real Twilio/Resend setup. The customer name is the owner's own name. The link (`/r/test_<businessId>`) opens the Google review page without being tracked, and nothing is stored or counted in stats. Common setup errors (Twilio trial accounts and unverified numbers, missing geo permissions, unregistered 10DLC, bad credentials, unverified Resend domain) are explained in plain language. Limited to 5 tests per hour and 20 per day per business.
+
 Webhook API keys can be listed and revoked on `/dashboard/api`.
 
 ## Webhook API

@@ -1,5 +1,6 @@
 import { adminTables, DB_ID, TABLES } from "@/lib/appwrite/server";
 import { findRequestByToken, getBusiness } from "@/lib/appwrite/repo";
+import { businessIdFromTestToken } from "@/lib/sender/test-send";
 
 /** Link previewers and email security scanners open links without a human — don't count those. */
 const BOT_UA = /bot|crawl|spider|preview|facebookexternalhit|slack|whatsapp|telegram|skype|discord|scanner|safelinks|proofpoint|mimecast|barracuda|headless/i;
@@ -8,6 +9,14 @@ const BOT_UA = /bot|crawl|spider|preview|facebookexternalhit|slack|whatsapp|tele
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const db = adminTables();
+
+  // Links in test messages: same destination, nothing recorded.
+  const testBusinessId = businessIdFromTestToken(token);
+  if (testBusinessId) {
+    const b = /^[A-Za-z0-9_-]{1,36}$/.test(testBusinessId) ? await getBusiness(db, testBusinessId) : null;
+    return b ? Response.redirect(b.googleReviewUrl, 302) : new Response("This link is not valid.", { status: 404 });
+  }
+
   const request = await findRequestByToken(db, token);
   const business = request ? await getBusiness(db, request.businessId) : null;
   if (!request || !business) return new Response("This link is not valid.", { status: 404 });
