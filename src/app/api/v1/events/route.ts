@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { adminTables } from "@/lib/appwrite/server";
+import { AppwriteIntakeRepo, getBusiness } from "@/lib/appwrite/repo";
+import { businessIdForApiKey } from "@/lib/auth/api-keys";
+import { ingestBatch, ingestEvent, summarize } from "@/lib/intake/ingest";
+import { presentResult } from "@/lib/intake/present";
+
+const MAX_BATCH = 100;
+
+const error = (status: number, message: string) => NextResponse.json({ error: message }, { status });
+
+/**
+ * POST /api/v1/events — report a completed service.
+ *
+ *   Authorization: Bearer rra_live_…
+ *   Body: one event                     → { status, id, … }
+ *         { "events": [ …up to 100 ] }  → { summary, results: [ … ] }
+ *
+ * Event: { customerName, phone?, email?, smsConsent?, completedAt?, externalId?, staffName?, serviceType? }
+ * Re-sending the same externalId is safe (returns "duplicate").
+ */
+export async function POST(req: Request) {
+  const db = adminTables();
+  const businessId = await businessIdForApiKey(db, req.headers.get("authorization"));
+  if (!businessId) return error(401, "Missing or invalid API key");
+  const business = await getBusiness(db, businessId);
+  if (!business) return error(401, "API key's business no longer exists");
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return error(400, "Body must be valid JSON");
+  }
+  if (typeof body !== "object" || body === null) return error(400, "Body must be a JSON object");
+
+  const repo = new AppwriteIntakeRepo(db);
+
+  if ("events" in body) {
+    const events = (body as { events: unknown }).events;
+    if (!Array.isArray(events)) return error(400, '"events" must be an array');
+    if (events.length === 0 || events.length > MAX_BATCH) return error(400, `"events" must contain 1–${MAX_BATCH} items`);
+    const results = await ingestBatch(repo, business, events, "webhook");
+    return NextResponse.json({ summary: summarize(results), results: results.map(presentResult) });
+  }
+
+  const result = await ingestEvent(repo, business, body, "webhook");
+  const status = result.status === "invalid" ? 422 : result.status === "duplicate" ? 200 : 201;
+  return NextResponse.json(presentResult(result), { status });
+}

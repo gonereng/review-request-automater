@@ -1,0 +1,70 @@
+export type IntakeSource = "manual" | "csv" | "webhook";
+export type Channel = "sms" | "email";
+export type RequestStatus = "pending" | "sent" | "failed" | "cancelled" | "skipped";
+export type SkipReason = "no_sms_consent" | "no_channel" | "asked_recently" | "too_old";
+
+export interface Business {
+  id: string;
+  name: string;
+  googleReviewUrl: string;
+  /** IANA zone, e.g. "America/New_York" — used for quiet hours and dates without offset. */
+  timezone: string;
+  /** ISO 3166 alpha-2, e.g. "US" — default region for phone numbers and date order in CSVs. */
+  country: string;
+  delayHours: number;
+  /** Local hour (0-23) from which messages may be sent. */
+  sendWindowStart: number;
+  /** Local hour (0-23) after which messages are held until the next morning. */
+  sendWindowEnd: number;
+  /** Don't ask the same customer again within this many days. */
+  cooldownDays: number;
+  smsEnabled: boolean;
+  emailEnabled: boolean;
+}
+
+export interface ReviewRequest {
+  id: string;
+  businessId: string;
+  source: IntakeSource;
+  externalId: string | null;
+  dedupeKey: string;
+  customerName: string;
+  phone: string | null; // E.164
+  email: string | null; // lower-cased
+  smsConsent: boolean;
+  channel: Channel | null;
+  completedAt: Date;
+  sendAt: Date | null;
+  status: RequestStatus;
+  skipReason: SkipReason | null;
+  staffName: string | null;
+  serviceType: string | null;
+  createdAt: Date;
+}
+
+export type NewReviewRequest = Omit<ReviewRequest, "id" | "createdAt">;
+
+export class DuplicateKeyError extends Error {
+  constructor() {
+    super("Duplicate dedupe key");
+  }
+}
+
+/** Storage boundary for intake — implemented for Appwrite and in-memory (tests). */
+export interface IntakeRepo {
+  findByDedupeKey(businessId: string, dedupeKey: string): Promise<ReviewRequest | null>;
+  /** Most recent pending/sent request to this phone or email created after `since`. */
+  findRecentForContact(
+    businessId: string,
+    contact: { phone: string | null; email: string | null },
+    since: Date,
+  ): Promise<ReviewRequest | null>;
+  /** Must throw DuplicateKeyError when dedupeKey already exists (race-safe uniqueness). */
+  create(data: NewReviewRequest): Promise<ReviewRequest>;
+}
+
+export type IngestResult =
+  | { status: "scheduled"; request: ReviewRequest }
+  | { status: "skipped"; reason: SkipReason; request: ReviewRequest }
+  | { status: "duplicate"; existingId: string }
+  | { status: "invalid"; errors: string[] };
