@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 const nav = [
-  { href: "/dashboard", label: "Requests" },
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/requests", label: "Requests" },
   { href: "/dashboard/new", label: "Add customer" },
   { href: "/dashboard/import", label: "Import CSV" },
   { href: "/dashboard/api", label: "Webhook API" },

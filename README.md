@@ -11,7 +11,8 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Intake: manual entry, CSV import, webhook API | ✅ built |
 | Sender (scheduled Appwrite Function → Twilio / Resend) | ✅ built |
 | Click tracking (`/r/…`) + email unsubscribe (`/u/…`) | ✅ built |
-| Conversion dashboard | ⏳ next |
+| Conversion dashboard (`/dashboard`) | ✅ built |
+| Real review counts (Google Business Profile API) | ⏳ |
 | Login / multi-business auth | ⏳ (dashboard uses `DEV_BUSINESS_ID` for now) |
 
 ## How intake works
@@ -57,6 +58,20 @@ appwrite push functions
 ```
 
 Then add the sender variables from `.env.example` (`PUBLIC_APP_URL`, Twilio, Resend) to the function's environment variables in the Appwrite console. The function uses Appwrite's built-in per-execution API key (scopes `rows.read`, `rows.write`). To test locally instead: `SENDER_MODE=log npm run send:due`.
+
+## Conversion dashboard
+
+`/dashboard` shows, for the last 7 / 30 / 90 days (in the business's time zone):
+
+- **Click-through to Google** (clicked ÷ sent), with the change vs the previous period
+- Customers added, requests sent, review page visits, median time from send to click
+- Sent vs clicked per day (weekly for 90 days), with hover tooltips and a data table
+- Click rate by staff member, service, channel (SMS/email) and source (manual/CSV/webhook)
+- Why customers weren't asked (scheduled, failed, skip reasons)
+
+Numbers follow customers *added* in the period (a cohort). Appwrite has no GROUP BY, so `src/lib/stats/load.ts` pages through the rows with only the needed columns, and `computeStats()` aggregates them (capped at 50,000 rows per view). "Clicked" means the review page was opened. Google doesn't say who posted a review, so counting actual reviews needs the Google Business Profile API.
+
+The request list moved to `/dashboard/requests`.
 
 ## Setup
 

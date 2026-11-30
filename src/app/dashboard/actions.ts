@@ -25,7 +25,7 @@ export async function addManualEvent(_prev: ManualState, form: FormData): Promis
     serviceType: str("serviceType"),
   };
   const result = await ingestEvent(new AppwriteIntakeRepo(adminTables()), business, input, "manual");
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
   return { result: presentResult(result), customerName: input.customerName };
 }
 
@@ -52,7 +52,7 @@ export async function importCsv(text: string) {
   const parsed = parseCsv(text);
   if (parsed.fileErrors.length) return { fileErrors: parsed.fileErrors, summary: null, results: [] };
   const results = await ingestBatch(new AppwriteIntakeRepo(adminTables()), business, parsed.rows.map((r) => r.data), "csv");
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
   return {
     fileErrors: [],
     summary: summarize(results),
