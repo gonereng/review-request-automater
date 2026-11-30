@@ -35,3 +35,38 @@ export async function businessIdForApiKey(db: TablesDB, authHeader: string | nul
   );
   return row.businessId as string;
 }
+
+export interface ApiKeyInfo {
+  id: string;
+  name: string;
+  displayPrefix: string;
+  createdAt: Date;
+  lastUsedAt: Date | null;
+}
+
+export async function listApiKeys(db: TablesDB, businessId: string): Promise<ApiKeyInfo[]> {
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.apiKeys,
+    queries: [Query.equal("businessId", businessId), Query.equal("revoked", false), Query.orderDesc("$createdAt"), Query.limit(100)],
+  });
+  return res.rows.map((r) => ({
+    id: r.$id,
+    name: r.name,
+    displayPrefix: r.displayPrefix,
+    createdAt: new Date(r.$createdAt),
+    lastUsedAt: r.lastUsedAt ? new Date(r.lastUsedAt) : null,
+  }));
+}
+
+/** Revokes a key, but only if it belongs to this business. */
+export async function revokeApiKey(db: TablesDB, businessId: string, keyId: string): Promise<boolean> {
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.apiKeys,
+    queries: [Query.equal("$id", keyId), Query.equal("businessId", businessId), Query.limit(1)],
+  });
+  if (!res.rows[0]) return false;
+  await db.updateRow({ databaseId: DB_ID, tableId: TABLES.apiKeys, rowId: keyId, data: { revoked: true } });
+  return true;
+}

@@ -1,7 +1,17 @@
 import { headers } from "next/headers";
+import { adminTables } from "@/lib/appwrite/server";
+import { listApiKeys } from "@/lib/auth/api-keys";
+import { getCurrentBusiness } from "@/lib/auth/current-business";
+import { revokeApiKeyAction } from "../actions";
 import { ApiKeyGenerator } from "./api-key-generator";
+import { RevokeButton } from "./revoke-button";
+
+export const dynamic = "force-dynamic";
 
 export default async function ApiPage() {
+  const business = await getCurrentBusiness();
+  const keys = await listApiKeys(adminTables(), business.id);
+  const fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: business.timezone });
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const example = `curl -X POST ${base}/api/v1/events \\
@@ -26,7 +36,27 @@ export default async function ApiPage() {
 
       <section className="space-y-3">
         <h2 className="font-medium">API keys</h2>
+        {keys.length > 0 && (
+          <ul className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
+            {keys.map((k) => (
+              <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium">{k.name}</div>
+                  <div className="text-xs text-zinc-500">
+                    <span className="font-mono">{k.displayPrefix}…</span> · created {fmt.format(k.createdAt)} ·{" "}
+                    {k.lastUsedAt ? `last used ${fmt.format(k.lastUsedAt)}` : "never used"}
+                  </div>
+                </div>
+                <form action={revokeApiKeyAction}>
+                  <input type="hidden" name="keyId" value={k.id} />
+                  <RevokeButton name={k.name} />
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
         <ApiKeyGenerator />
+        <p className="text-xs text-zinc-500">Revoking a key stops it immediately. Anything still using it gets 401 errors.</p>
       </section>
 
       <section className="space-y-3">

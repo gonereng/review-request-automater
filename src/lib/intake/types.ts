@@ -22,6 +22,10 @@ export interface Business {
   cooldownDays: number;
   smsEnabled: boolean;
   emailEnabled: boolean;
+  /** Custom message texts with {first_name}, {business}, {link}. Empty = built-in default. */
+  smsTemplate?: string | null;
+  emailSubject?: string | null;
+  emailBody?: string | null;
 }
 
 export interface ReviewRequest {

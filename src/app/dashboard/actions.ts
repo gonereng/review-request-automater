@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { adminTables } from "@/lib/appwrite/server";
 import { AppwriteIntakeRepo } from "@/lib/appwrite/repo";
-import { createApiKey } from "@/lib/auth/api-keys";
+import { createApiKey, revokeApiKey } from "@/lib/auth/api-keys";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { parseCsv } from "@/lib/intake/csv";
 import { ingestBatch, ingestEvent, summarize } from "@/lib/intake/ingest";
@@ -62,5 +62,13 @@ export async function importCsv(text: string) {
 
 export async function generateApiKey(name: string) {
   const business = await getCurrentBusiness();
-  return createApiKey(adminTables(), business.id, name.trim() || "Unnamed key");
+  const key = await createApiKey(adminTables(), business.id, name.trim().slice(0, 80) || "Unnamed key");
+  revalidatePath("/dashboard/api");
+  return key;
+}
+
+export async function revokeApiKeyAction(form: FormData) {
+  const business = await getCurrentBusiness();
+  await revokeApiKey(adminTables(), business.id, String(form.get("keyId") ?? ""));
+  revalidatePath("/dashboard/api");
 }

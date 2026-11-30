@@ -8,6 +8,7 @@ const nav = [
   { href: "/dashboard/new", label: "Add customer" },
   { href: "/dashboard/import", label: "Import CSV" },
   { href: "/dashboard/api", label: "Webhook API" },
+  { href: "/dashboard/settings", label: "Settings" },
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {

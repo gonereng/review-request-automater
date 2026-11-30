@@ -54,6 +54,9 @@ export function rowToBusiness(row: Row): Business {
     cooldownDays: row.cooldownDays,
     smsEnabled: !!row.smsEnabled,
     emailEnabled: !!row.emailEnabled,
+    smsTemplate: row.smsTemplate ?? null,
+    emailSubject: row.emailSubject ?? null,
+    emailBody: row.emailBody ?? null,
   };
 }
 
@@ -167,6 +170,10 @@ export async function createBusiness(db: TablesDB, ownerUserId: string, data: Ne
     }
     throw err;
   }
+}
+
+export async function updateBusiness(db: TablesDB, id: string, patch: Partial<NewBusiness>): Promise<Business> {
+  return rowToBusiness(await db.updateRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: id, data: patch }));
 }
 
 export async function getBusiness(db: TablesDB, id: string): Promise<Business | null> {

@@ -3,7 +3,7 @@ import type { Business, ReviewRequest } from "@/lib/intake/types";
 import { MemorySenderStore } from "./memory-store";
 import { LogProvider, ResendEmail, TwilioSms } from "./providers";
 import { DEFAULT_SENDER_CONFIG, sendDueRequests } from "./run";
-import { emailContent, smsBody } from "./templates";
+import { emailContent, smsBody, smsSegments } from "./templates";
 import type { SendOutcome, SmsProvider } from "./types";
 
 const business: Business = {
@@ -146,10 +146,14 @@ describe("sendDueRequests", () => {
 });
 
 describe("templates", () => {
+  it("keeps the default SMS in one segment for a typical name and link", () => {
+    const body = smsBody(business, req({ customerName: "Christopher Lee", linkToken: "Xb3kP9qLm2Zt" }), "https://reviews.example.com");
+    expect(smsSegments(body).segments).toBe(1);
+  });
   it("builds a short SMS with tracked link and STOP notice", () => {
     const body = smsBody(business, req({ linkToken: "abc" }), "https://app.test/");
     expect(body).toBe(
-      "Hi Ann, thanks for choosing Joe's Plumbing! Would you leave us a quick Google review? It really helps: https://app.test/r/abc Reply STOP to opt out.",
+      "Hi Ann, thanks for choosing Joe's Plumbing! Would you leave us a Google review? https://app.test/r/abc Reply STOP to opt out.",
     );
   });
   it("falls back to a neutral greeting and escapes HTML", () => {

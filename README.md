@@ -14,7 +14,7 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Conversion dashboard (`/dashboard`) | ✅ built |
 | Real review counts (Google Business Profile API) | ⏳ |
 | Login: email + password, magic link, Google | ✅ built |
-| Settings page (review link, delay, sending hours, message text) | ⏳ next |
+| Settings page (business, timing, channels, message texts) + API key revoking | ✅ built |
 
 ## How intake works
 
@@ -101,6 +101,16 @@ All three methods end in an Appwrite session whose secret is kept in an httpOnly
 After sign-in, users without a business go to `/onboarding` (name, Google review link, country, time zone). Each user owns one business. Every dashboard page and action loads the business via the session (`getCurrentBusiness()`), so users only ever see their own data. The webhook API still authenticates with API keys.
 
 Appwrite doesn't rate-limit requests made with an API key, so sign-in (8 attempts per email and 30 per IP per 15 min), sign-up and magic links are rate-limited in `src/lib/auth/rate-limit.ts`. That limiter keeps its counts in memory: with several server instances, move it to a shared store.
+
+## Settings
+
+`/dashboard/settings` has three sections, each saved on its own:
+
+- **Business:** name, Google review link, country (default for phone numbers), time zone
+- **When to ask:** delay after service, sending hours, how often the same customer may be asked, SMS/email on or off. At least one channel must stay on. A new delay applies to customers added afterwards; new sending hours also apply to requests already scheduled.
+- **Messages:** SMS text, email subject and email text with `{first_name}`, `{business}` and `{link}`. There's a live preview, and an SMS segment counter because carriers bill per segment. "Reply STOP to opt out." is added to texts that don't mention STOP. In emails, a `{link}` on its own line becomes a "Leave a review" button, and an unsubscribe link is always added. Texts equal to the default are stored empty, so improvements to the defaults reach everyone who didn't customize them.
+
+Webhook API keys can be listed and revoked on `/dashboard/api`.
 
 ## Webhook API
 
