@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { adminTables } from "@/lib/appwrite/server";
-import { updateBusiness } from "@/lib/appwrite/repo";
+import type { NewBusiness } from "@/lib/appwrite/mappers";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { z } from "zod";
 import { checkRateLimits } from "@/lib/auth/rate-limit";
@@ -16,9 +15,9 @@ export type SettingsState = { ok?: boolean; error?: string; savedAt?: number } |
 
 const str = (form: FormData, k: string) => String(form.get(k) ?? "");
 
-async function save(patch: Parameters<typeof updateBusiness>[2]): Promise<SettingsState> {
-  const business = await getCurrentBusiness();
-  await updateBusiness(adminTables(), business.id, patch);
+async function save(patch: Partial<NewBusiness>): Promise<SettingsState> {
+  const { scope } = await getCurrentBusiness();
+  await scope.updateBusiness(patch);
   revalidatePath("/dashboard", "layout");
   return { ok: true, savedAt: Date.now() };
 }
@@ -61,7 +60,7 @@ export type TestSendState = { ok?: boolean; message?: string; error?: string; at
  */
 export async function sendTestAction(_prev: TestSendState, form: FormData): Promise<TestSendState> {
   const user = await requireUser();
-  const business = await getCurrentBusiness();
+  const { business } = await getCurrentBusiness();
   const channel = str(form, "channel") === "sms" ? "sms" : "email";
   const rawTo = str(form, "to").trim();
 

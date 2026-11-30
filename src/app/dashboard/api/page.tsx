@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import { adminTables } from "@/lib/appwrite/server";
 import { listApiKeys } from "@/lib/auth/api-keys";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { revokeApiKeyAction } from "../actions";
@@ -9,8 +8,8 @@ import { RevokeButton } from "./revoke-button";
 export const dynamic = "force-dynamic";
 
 export default async function ApiPage() {
-  const business = await getCurrentBusiness();
-  const keys = await listApiKeys(adminTables(), business.id);
+  const { business, scope } = await getCurrentBusiness();
+  const keys = await listApiKeys(scope);
   const fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: business.timezone });
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;

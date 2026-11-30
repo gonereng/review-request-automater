@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { adminTables } from "@/lib/appwrite/server";
 import { listRecentRequests } from "@/lib/appwrite/repo";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { SKIP_REASON_TEXT } from "@/lib/intake/present";
@@ -16,8 +15,8 @@ const statusStyle: Record<string, string> = {
 };
 
 export default async function RequestsPage() {
-  const business = await getCurrentBusiness();
-  const requests = await listRecentRequests(adminTables(), business.id);
+  const { business, scope } = await getCurrentBusiness();
+  const requests = await listRecentRequests(scope);
   const fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: business.timezone });
 
   return (

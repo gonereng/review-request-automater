@@ -1,4 +1,3 @@
-import { adminTables } from "@/lib/appwrite/server";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { PLANS, PLAN_IDS, TRIAL } from "@/lib/billing/plans";
 import { getBillingStatus } from "@/lib/billing/status";
@@ -19,8 +18,8 @@ const STATUS_TEXT: Record<string, string> = {
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const { checkout } = await searchParams;
-  const business = await getCurrentBusiness();
-  const { entitlement: e, used, limit } = await getBillingStatus(adminTables(), business);
+  const { business, scope } = await getCurrentBusiness();
+  const { entitlement: e, used, limit } = await getBillingStatus(scope, business);
   const configured = billingConfigured();
   const live = hasLiveSubscription(business);
   const fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: business.timezone });

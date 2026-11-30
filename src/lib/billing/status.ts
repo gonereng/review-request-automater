@@ -1,5 +1,5 @@
-import type { TablesDB } from "node-appwrite";
 import { countSentSince } from "@/lib/appwrite/repo";
+import type { BusinessScope } from "@/lib/appwrite/scope";
 import type { Business } from "@/lib/intake/types";
 import { getEntitlement, type Entitlement } from "./entitlement";
 
@@ -10,9 +10,9 @@ export interface BillingStatus {
   limit: number | null;
 }
 
-export async function getBillingStatus(db: TablesDB, business: Business, now = new Date()): Promise<BillingStatus> {
+export async function getBillingStatus(scope: BusinessScope, business: Business, now = new Date()): Promise<BillingStatus> {
   const entitlement = getEntitlement(business, { now, timezone: business.timezone, billingMode: process.env.BILLING_MODE });
-  const used = await countSentSince(db, business.id, entitlement.usageSince);
+  const used = await countSentSince(scope, entitlement.usageSince);
   return { entitlement, used, limit: Number.isFinite(entitlement.limit) ? entitlement.limit : null };
 }
 

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { adminTables } from "@/lib/appwrite/server";
-import { createBusiness } from "@/lib/appwrite/repo";
+import { createBusiness } from "@/lib/appwrite/system";
 import { TRIAL } from "@/lib/billing/plans";
 import { profileSchema } from "@/lib/business/validation";
 import { requireUser } from "@/lib/auth/session";

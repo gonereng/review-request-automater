@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { adminTables } from "@/lib/appwrite/server";
-import { AppwriteIntakeRepo, getBusiness } from "@/lib/appwrite/repo";
-import { businessIdForApiKey } from "@/lib/auth/api-keys";
+import { AppwriteIntakeRepo } from "@/lib/appwrite/repo";
+import { BusinessScope } from "@/lib/appwrite/scope";
+import { businessIdForApiKey } from "@/lib/appwrite/system";
 import { checkRateLimits } from "@/lib/auth/rate-limit";
 import { ingestBatch, ingestEvent, summarize } from "@/lib/intake/ingest";
 import { presentResult } from "@/lib/intake/present";
@@ -33,7 +34,9 @@ export async function POST(req: Request) {
       { error: `Too many requests: max ${REQUESTS_PER_MINUTE} per minute. Send up to ${MAX_BATCH} events per request with {"events": [...]}.` },
       { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } },
     );
-  const business = await getBusiness(db, businessId);
+  // From here on, everything is locked to the API key's business.
+  const scope = new BusinessScope(db, businessId);
+  const business = await scope.getBusiness();
   if (!business) return error(401, "API key's business no longer exists");
 
   let body: unknown;
@@ -44,7 +47,7 @@ export async function POST(req: Request) {
   }
   if (typeof body !== "object" || body === null) return error(400, "Body must be a JSON object");
 
-  const repo = new AppwriteIntakeRepo(db);
+  const repo = new AppwriteIntakeRepo(scope);
 
   if ("events" in body) {
     const events = (body as { events: unknown }).events;

@@ -20,7 +20,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
 }
 
 export default async function SettingsPage() {
-  const b = await getCurrentBusiness();
+  const { business: b } = await getCurrentBusiness();
   const user = await requireUser();
   return (
     <div className="space-y-8">

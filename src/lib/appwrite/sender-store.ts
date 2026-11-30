@@ -1,11 +1,19 @@
 import { AppwriteException, Query, type TablesDB } from "node-appwrite";
 import type { Business, Channel } from "@/lib/intake/types";
 import type { RequestPatch, SenderStore } from "@/lib/sender/types";
-import { addOptOut, countSentSince, getBusiness, optedOut, rowToReviewRequest } from "./repo";
+import { rowToReviewRequest } from "./mappers";
+import { addOptOut, countSentSince, optedOut } from "./repo";
+import { BusinessScope } from "./scope";
+import { getBusinessById } from "./system";
 import { DB_ID, TABLES } from "./server";
 
 const iso = (d: Date | null | undefined) => (d === undefined ? undefined : d === null ? null : d.toISOString());
 
+/**
+ * System job: the sender works across all businesses (it picks up whatever is due), so it uses
+ * the tables directly for its own bookkeeping. Anything about one business's data goes through
+ * a BusinessScope for that business.
+ */
 export class AppwriteSenderStore implements SenderStore {
   constructor(private db: TablesDB) {}
 
@@ -63,19 +71,19 @@ export class AppwriteSenderStore implements SenderStore {
   }
 
   countSentSince(businessId: string, since: Date) {
-    return countSentSince(this.db, businessId, since);
+    return countSentSince(new BusinessScope(this.db, businessId), since);
   }
 
   getBusiness(id: string): Promise<Business | null> {
-    return getBusiness(this.db, id);
+    return getBusinessById(this.db, id);
   }
 
   optedOut(businessId: string, addresses: string[]) {
-    return optedOut(this.db, businessId, addresses);
+    return optedOut(new BusinessScope(this.db, businessId), addresses);
   }
 
   addOptOut(businessId: string, channel: Channel, address: string, source: string) {
-    return addOptOut(this.db, businessId, channel, address, source);
+    return addOptOut(new BusinessScope(this.db, businessId), channel, address, source);
   }
 
   async updateRequest(id: string, patch: RequestPatch) {

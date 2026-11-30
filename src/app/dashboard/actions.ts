@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { adminTables } from "@/lib/appwrite/server";
 import { AppwriteIntakeRepo } from "@/lib/appwrite/repo";
 import { createApiKey, revokeApiKey } from "@/lib/auth/api-keys";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
@@ -13,7 +12,7 @@ import { eventInputSchema, formatZodErrors } from "@/lib/intake/schema";
 export type ManualState = { result?: ReturnType<typeof presentResult>; customerName?: string } | null;
 
 export async function addManualEvent(_prev: ManualState, form: FormData): Promise<ManualState> {
-  const business = await getCurrentBusiness();
+  const { business, scope } = await getCurrentBusiness();
   const str = (k: string) => (form.get(k) as string | null) ?? undefined;
   const input = {
     customerName: str("customerName") ?? "",
@@ -24,7 +23,7 @@ export async function addManualEvent(_prev: ManualState, form: FormData): Promis
     staffName: str("staffName"),
     serviceType: str("serviceType"),
   };
-  const result = await ingestEvent(new AppwriteIntakeRepo(adminTables()), business, input, "manual");
+  const result = await ingestEvent(new AppwriteIntakeRepo(scope), business, input, "manual");
   revalidatePath("/dashboard", "layout");
   return { result: presentResult(result), customerName: input.customerName };
 }
@@ -48,10 +47,10 @@ export async function previewCsv(text: string) {
 
 /** Step 2: import. Rows go through the same pipeline as manual and webhook entries. */
 export async function importCsv(text: string) {
-  const business = await getCurrentBusiness();
+  const { business, scope } = await getCurrentBusiness();
   const parsed = parseCsv(text);
   if (parsed.fileErrors.length) return { fileErrors: parsed.fileErrors, summary: null, results: [] };
-  const results = await ingestBatch(new AppwriteIntakeRepo(adminTables()), business, parsed.rows.map((r) => r.data), "csv");
+  const results = await ingestBatch(new AppwriteIntakeRepo(scope), business, parsed.rows.map((r) => r.data), "csv");
   revalidatePath("/dashboard", "layout");
   return {
     fileErrors: [],
@@ -61,14 +60,14 @@ export async function importCsv(text: string) {
 }
 
 export async function generateApiKey(name: string) {
-  const business = await getCurrentBusiness();
-  const key = await createApiKey(adminTables(), business.id, name.trim().slice(0, 80) || "Unnamed key");
+  const { scope } = await getCurrentBusiness();
+  const key = await createApiKey(scope, name.trim().slice(0, 80) || "Unnamed key");
   revalidatePath("/dashboard/api");
   return key;
 }
 
 export async function revokeApiKeyAction(form: FormData) {
-  const business = await getCurrentBusiness();
-  await revokeApiKey(adminTables(), business.id, String(form.get("keyId") ?? ""));
+  const { scope } = await getCurrentBusiness();
+  await revokeApiKey(scope, String(form.get("keyId") ?? ""));
   revalidatePath("/dashboard/api");
 }

@@ -1,5 +1,6 @@
-import { Query, type TablesDB } from "node-appwrite";
-import { DB_ID, TABLES } from "@/lib/appwrite/server";
+import { Query } from "node-appwrite";
+import type { BusinessScope } from "@/lib/appwrite/scope";
+import { TABLES } from "@/lib/appwrite/server";
 import type { StatRow } from "./compute";
 
 const PAGE = 1000;
@@ -10,23 +11,17 @@ export const MAX_STAT_ROWS = 50_000;
  * Loads every request created since `since`, with only the columns the dashboard needs.
  * Appwrite has no GROUP BY, so aggregation happens in computeStats().
  */
-export async function loadStatRows(db: TablesDB, businessId: string, since: Date): Promise<{ rows: StatRow[]; truncated: boolean }> {
+export async function loadStatRows(scope: BusinessScope, since: Date): Promise<{ rows: StatRow[]; truncated: boolean }> {
   const rows: StatRow[] = [];
   let cursor: string | undefined;
   while (rows.length < MAX_STAT_ROWS) {
-    const res = await db.listRows({
-      databaseId: DB_ID,
-      tableId: TABLES.reviewRequests,
-      queries: [
-        Query.equal("businessId", businessId),
-        Query.greaterThanEqual("$createdAt", since.toISOString()),
-        Query.select(["$id", "$createdAt", "status", "skipReason", "channel", "source", "staffName", "serviceType", "sentAt", "clickedAt"]),
-        Query.orderAsc("$id"),
-        Query.limit(PAGE),
-        ...(cursor ? [Query.cursorAfter(cursor)] : []),
-      ],
-      total: false,
-    });
+    const res = await scope.list(TABLES.reviewRequests, [
+      Query.greaterThanEqual("$createdAt", since.toISOString()),
+      Query.select(["$id", "$createdAt", "status", "skipReason", "channel", "source", "staffName", "serviceType", "sentAt", "clickedAt"]),
+      Query.orderAsc("$id"),
+      Query.limit(PAGE),
+      ...(cursor ? [Query.cursorAfter(cursor)] : []),
+    ]);
     for (const r of res.rows) {
       rows.push({
         createdAt: new Date(r.$createdAt),

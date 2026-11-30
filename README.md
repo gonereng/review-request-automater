@@ -151,6 +151,17 @@ Plans and limits are configured in `src/lib/billing/plans.ts`, and prices in Str
 
 Set `BILLING_MODE=off` (in the app and the `send-due` function) to turn limits off for development.
 
+## Data isolation between businesses
+
+Browsers never talk to Appwrite: the tables are created with no permissions, so a user who copies their session cookie still can't read any rows. All data access happens on the server with the Appwrite API key, which bypasses permissions. Keeping businesses apart is therefore enforced in code, in one place:
+
+- **`BusinessScope`** (`src/lib/appwrite/scope.ts`) is locked to one business ID. Every list adds `businessId = …`, every create stamps it, and get/update of a single row first checks that the row belongs to the business. The business row itself can only be read or updated for that ID, and its owner can't be changed.
+- **Dashboard code** gets its scope only from `getCurrentBusiness()`, which takes the business from the signed-in session, never from the request.
+- **Cross-business lookups** (business by login, API key, review-link token or Stripe customer) live in `src/lib/appwrite/system.ts`, used only where that's the point.
+- **`data-access.test.ts`** enforces this. It fails if code outside the data layer queries tables directly, if an unlisted file uses `system.ts` or constructs a `BusinessScope`, or if dashboard code imports the raw database client.
+
+Database-level isolation (Appwrite Teams with row security, and dashboard reads running with the user's session) is the next step, best done together with staff accounts.
+
 ## Webhook API
 
 ```bash

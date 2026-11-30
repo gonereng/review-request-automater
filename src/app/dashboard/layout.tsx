@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
-import { adminTables } from "@/lib/appwrite/server";
-import { getBusinessByOwner } from "@/lib/appwrite/repo";
+import { findCurrentBusiness } from "@/lib/auth/current-business";
 import { requireUser } from "@/lib/auth/session";
 import { billingBanner, getBillingStatus } from "@/lib/billing/status";
 
@@ -17,11 +16,11 @@ const nav = [
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const business = await getBusinessByOwner(adminTables(), user.$id);
+  const current = await findCurrentBusiness();
   const now = new Date();
-  const banner = business
-    ? billingBanner(await getBillingStatus(adminTables(), business, now), now, (d) =>
-        new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: business.timezone }).format(d),
+  const banner = current
+    ? billingBanner(await getBillingStatus(current.scope, current.business, now), now, (d) =>
+        new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: current.business.timezone }).format(d),
       )
     : null;
   return (

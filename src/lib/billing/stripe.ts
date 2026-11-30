@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import type { TablesDB } from "node-appwrite";
-import { getBusiness, getBusinessByStripeCustomer, updateBusiness } from "@/lib/appwrite/repo";
+import { BusinessScope } from "@/lib/appwrite/scope";
+import { getBusinessById, getBusinessByStripeCustomer } from "@/lib/appwrite/system";
 import type { Business } from "@/lib/intake/types";
 import { planForPriceId, priceIdForPlan, type PlanId } from "./plans";
 
@@ -44,7 +45,7 @@ export async function syncSubscription(db: TablesDB, subscriptionId: string, env
   const sub = await stripe().subscriptions.retrieve(subscriptionId);
   const billing = subscriptionToBilling(sub, env);
   const business =
-    (sub.metadata?.businessId ? await getBusiness(db, sub.metadata.businessId) : null) ??
+    (sub.metadata?.businessId ? await getBusinessById(db, sub.metadata.businessId) : null) ??
     (await getBusinessByStripeCustomer(db, billing.stripeCustomerId));
   if (!business) {
     console.warn(`Stripe subscription ${sub.id} doesn't match any business`);
@@ -53,28 +54,28 @@ export async function syncSubscription(db: TablesDB, subscriptionId: string, env
   // An old, ended subscription must not overwrite a newer one (e.g. after re-subscribing).
   if (business.stripeSubscriptionId && business.stripeSubscriptionId !== sub.id && ENDED.has(sub.status)) return business.id;
 
-  await updateBusiness(db, business.id, billing);
+  await new BusinessScope(db, business.id).updateBusiness(billing);
   return business.id;
 }
 
-async function ensureCustomer(db: TablesDB, business: Business, email: string): Promise<string> {
+async function ensureCustomer(scope: BusinessScope, business: Business, email: string): Promise<string> {
   if (business.stripeCustomerId) return business.stripeCustomerId;
   const customer = await stripe().customers.create(
     { email, name: business.name, metadata: { businessId: business.id } },
     // Double clicks within 24h reuse the same customer instead of creating duplicates.
     { idempotencyKey: `customer-${business.id}` },
   );
-  await updateBusiness(db, business.id, { stripeCustomerId: customer.id });
+  await scope.updateBusiness({ stripeCustomerId: customer.id });
   return customer.id;
 }
 
 export const hasLiveSubscription = (b: Business) => !!b.stripeSubscriptionId && !!b.subscriptionStatus && !ENDED.has(b.subscriptionStatus);
 
 /** Stripe Checkout for a new subscription. Existing subscribers change plans in the portal instead. */
-export async function createCheckoutUrl(db: TablesDB, business: Business, plan: PlanId, email: string, appUrl: string): Promise<string> {
+export async function createCheckoutUrl(scope: BusinessScope, business: Business, plan: PlanId, email: string, appUrl: string): Promise<string> {
   const price = priceIdForPlan(plan, process.env);
   if (!price) throw new Error(`STRIPE_PRICE_${plan.toUpperCase()} is not set`);
-  const customer = await ensureCustomer(db, business, email);
+  const customer = await ensureCustomer(scope, business, email);
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     customer,
