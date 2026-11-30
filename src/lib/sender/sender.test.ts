@@ -18,6 +18,9 @@ const business: Business = {
   cooldownDays: 90,
   smsEnabled: true,
   emailEnabled: true,
+  createdAt: new Date("2026-01-01T00:00:00Z"),
+  plan: "starter",
+  subscriptionStatus: "active",
 };
 
 // 14:00 in New York
@@ -142,6 +145,34 @@ describe("sendDueRequests", () => {
     await store.acquireLock("send-due", 60_000, now);
     expect((await run()).locked).toBe(true);
     expect(r.status).toBe("pending");
+  });
+});
+
+describe("plan limits", () => {
+  it("skips everything when the subscription is inactive", async () => {
+    const r = req();
+    const store = new MemorySenderStore([r], [{ ...business, subscriptionStatus: "canceled" }]);
+    const sms = new LogProvider(() => {});
+    await sendDueRequests({ store, sms, email: null, config, now: () => now });
+    expect(r).toMatchObject({ status: "skipped", skipReason: "subscription_inactive" });
+    expect(sms.sent).toHaveLength(0);
+  });
+
+  it("stops at the monthly limit, counting what was already sent this month", async () => {
+    const alreadySent = Array.from({ length: 148 }, () => req({ status: "sent", sentAt: new Date("2026-06-05T15:00:00Z") }));
+    const lastMonth = Array.from({ length: 20 }, () => req({ status: "sent", sentAt: new Date("2026-05-20T15:00:00Z") }));
+    const due = [req(), req(), req()];
+    const store = new MemorySenderStore([...alreadySent, ...lastMonth, ...due], [business]);
+    const summary = await sendDueRequests({ store, sms: new LogProvider(() => {}), email: null, config, now: () => now });
+    expect(summary).toMatchObject({ sent: 2, skipped: 1 });
+    expect(due.map((r) => r.skipReason)).toEqual([null, null, "plan_limit"]);
+  });
+
+  it("ignores limits when billing is off", async () => {
+    const r = req();
+    const store = new MemorySenderStore([r], [{ ...business, plan: null, subscriptionStatus: null }]);
+    await sendDueRequests({ store, sms: new LogProvider(() => {}), email: null, config, now: () => now, billingMode: "off" });
+    expect(r.status).toBe("sent");
   });
 });
 

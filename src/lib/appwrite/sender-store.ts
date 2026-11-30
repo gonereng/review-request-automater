@@ -1,7 +1,7 @@
 import { AppwriteException, Query, type TablesDB } from "node-appwrite";
 import type { Business, Channel } from "@/lib/intake/types";
 import type { RequestPatch, SenderStore } from "@/lib/sender/types";
-import { addOptOut, getBusiness, optedOut, rowToReviewRequest } from "./repo";
+import { addOptOut, countSentSince, getBusiness, optedOut, rowToReviewRequest } from "./repo";
 import { DB_ID, TABLES } from "./server";
 
 const iso = (d: Date | null | undefined) => (d === undefined ? undefined : d === null ? null : d.toISOString());
@@ -60,6 +60,10 @@ export class AppwriteSenderStore implements SenderStore {
       queries: [Query.equal("status", "sending"), Query.lessThan("$updatedAt", before.toISOString()), Query.limit(limit)],
     });
     return res.rows.map(rowToReviewRequest);
+  }
+
+  countSentSince(businessId: string, since: Date) {
+    return countSentSince(this.db, businessId, since);
   }
 
   getBusiness(id: string): Promise<Business | null> {

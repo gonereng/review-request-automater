@@ -8,8 +8,8 @@ import { AppwriteSenderStore } from "../src/lib/appwrite/sender-store";
 import { sendersFromEnv } from "../src/lib/sender/from-env";
 import { sendDueRequests } from "../src/lib/sender/run";
 
-const { sms, email, config } = sendersFromEnv(process.env);
-sendDueRequests({ store: new AppwriteSenderStore(adminTables()), sms, email, config, log: console.log })
+const { sms, email, config, billingMode } = sendersFromEnv(process.env);
+sendDueRequests({ store: new AppwriteSenderStore(adminTables()), sms, email, config, billingMode, log: console.log })
   .then((summary) => console.log(summary))
   .catch((e) => {
     console.error(e);

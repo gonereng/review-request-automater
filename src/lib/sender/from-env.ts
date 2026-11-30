@@ -17,7 +17,7 @@ export function sendersFromEnv(env: Env, log: (m: string) => void = console.log)
 
   if (env.SENDER_MODE === "log") {
     const p = new LogProvider(log);
-    return { sms: p as SmsProvider, email: p as EmailProvider, config };
+    return { sms: p as SmsProvider, email: p as EmailProvider, config, billingMode: env.BILLING_MODE };
   }
 
   const sms =
@@ -35,5 +35,5 @@ export function sendersFromEnv(env: Env, log: (m: string) => void = console.log)
       : null;
   if (!sms) log("SMS disabled: TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN not set.");
   if (!email) log("Email disabled: RESEND_API_KEY / EMAIL_FROM_ADDRESS not set.");
-  return { sms, email, config };
+  return { sms, email, config, billingMode: env.BILLING_MODE };
 }

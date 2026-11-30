@@ -1,11 +1,28 @@
+import type { BillingFields } from "@/lib/billing/entitlement";
+
 export type IntakeSource = "manual" | "csv" | "webhook";
 export type Channel = "sms" | "email";
 export type RequestStatus = "pending" | "sending" | "sent" | "failed" | "cancelled" | "skipped";
 export const REQUEST_STATUSES: RequestStatus[] = ["pending", "sending", "sent", "failed", "cancelled", "skipped"];
-export type SkipReason = "no_sms_consent" | "no_channel" | "asked_recently" | "too_old" | "opted_out";
-export const SKIP_REASONS: SkipReason[] = ["no_sms_consent", "no_channel", "asked_recently", "too_old", "opted_out"];
+export type SkipReason =
+  | "no_sms_consent"
+  | "no_channel"
+  | "asked_recently"
+  | "too_old"
+  | "opted_out"
+  | "subscription_inactive"
+  | "plan_limit";
+export const SKIP_REASONS: SkipReason[] = [
+  "no_sms_consent",
+  "no_channel",
+  "asked_recently",
+  "too_old",
+  "opted_out",
+  "subscription_inactive",
+  "plan_limit",
+];
 
-export interface Business {
+export interface Business extends BillingFields {
   id: string;
   name: string;
   googleReviewUrl: string;
@@ -26,6 +43,8 @@ export interface Business {
   smsTemplate?: string | null;
   emailSubject?: string | null;
   emailBody?: string | null;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
 }
 
 export interface ReviewRequest {

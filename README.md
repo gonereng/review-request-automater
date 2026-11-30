@@ -15,6 +15,7 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Real review counts (Google Business Profile API) | ⏳ |
 | Login: email + password, magic link, Google | ✅ built |
 | Settings page (business, timing, channels, message texts) + API key revoking | ✅ built |
+| Billing: free trial, Starter/Pro plans via Stripe, monthly limits | ✅ built |
 
 ## How intake works
 
@@ -113,6 +114,30 @@ Appwrite doesn't rate-limit requests made with an API key, so sign-in (8 attempt
 **Send a test** (under Messages) sends the texts currently in the editor, saved or not, to the owner's email or a mobile number, through the real Twilio/Resend setup. The customer name is the owner's own name. The link (`/r/test_<businessId>`) opens the Google review page without being tracked, and nothing is stored or counted in stats. Common setup errors (Twilio trial accounts and unverified numbers, missing geo permissions, unregistered 10DLC, bad credentials, unverified Resend domain) are explained in plain language. Limited to 5 tests per hour and 20 per day per business.
 
 Webhook API keys can be listed and revoked on `/dashboard/api`.
+
+## Billing
+
+| | Free trial | Starter | Pro |
+|---|---|---|---|
+| Price | free, no card | $19/mo | $39/mo |
+| Review requests sent | 50 total | 150 / month | 600 / month |
+| Length | 14 days | monthly | monthly |
+
+Plans and limits are configured in `src/lib/billing/plans.ts`, and prices in Stripe.
+
+- **Buying:** "Choose plan" opens Stripe Checkout. Existing subscribers are sent to the Stripe Customer Portal instead, for switching plans, updating cards, cancelling and invoices, so nobody ends up with two subscriptions.
+- **Sync:** `/api/stripe/webhook` verifies Stripe's signature and, for checkout and subscription events, re-reads the subscription from Stripe and stores plan, status, period end and cancellation on the business. Duplicate or out-of-order events are harmless.
+- **Limits:** the sender checks `getEntitlement()` before each send. Requests over the limit, or for businesses whose trial or subscription ended, are marked *skipped* with a reason rather than sent late. Monthly usage counts requests sent since the 1st in the business's time zone. Failed payments (`past_due`) keep sending while Stripe retries.
+- **Banner:** the dashboard shows one when the trial is ending, 80% of the limit is used, a payment failed, or sending is paused.
+
+### Stripe setup
+
+1. Create a product with two monthly prices and put their IDs in `STRIPE_PRICE_STARTER` and `STRIPE_PRICE_PRO`.
+2. Add a webhook endpoint `https://<app>/api/stripe/webhook` with the events `checkout.session.completed` and `customer.subscription.created/updated/deleted/paused/resumed`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+3. In the Customer Portal settings, allow switching between the two prices, cancelling, and updating payment methods.
+4. Re-run `npm run setup:appwrite` (adds billing columns).
+
+Set `BILLING_MODE=off` (in the app and the `send-due` function) to turn limits off for development.
 
 ## Webhook API
 

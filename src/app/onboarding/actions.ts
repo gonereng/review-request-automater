@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { adminTables } from "@/lib/appwrite/server";
 import { createBusiness } from "@/lib/appwrite/repo";
+import { TRIAL } from "@/lib/billing/plans";
 import { profileSchema } from "@/lib/business/validation";
 import { requireUser } from "@/lib/auth/session";
 
@@ -21,6 +22,7 @@ export async function createBusinessAction(_prev: OnboardingState, form: FormDat
     cooldownDays: 90,
     smsEnabled: true,
     emailEnabled: true,
+    trialEndsAt: new Date(Date.now() + TRIAL.days * 86_400_000),
   });
   redirect("/dashboard");
 }

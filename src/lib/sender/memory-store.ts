@@ -34,6 +34,9 @@ export class MemorySenderStore implements SenderStore {
       .filter((r) => r.status === "sending" && (this.updatedAt.get(r.id) ?? r.createdAt) < before)
       .slice(0, limit);
   }
+  async countSentSince(businessId: string, since: Date) {
+    return this.requests.filter((r) => r.businessId === businessId && r.status === "sent" && r.sentAt && r.sentAt >= since).length;
+  }
   async getBusiness(id: string) {
     return this.businesses.find((b) => b.id === id) ?? null;
   }

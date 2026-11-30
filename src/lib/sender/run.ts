@@ -1,3 +1,4 @@
+import { getEntitlement } from "@/lib/billing/entitlement";
 import { pickChannel } from "@/lib/intake/ingest";
 import { clampToSendingWindow } from "@/lib/intake/schedule";
 import type { Business, ReviewRequest } from "@/lib/intake/types";
@@ -23,6 +24,23 @@ interface Deps {
   config: SenderConfig;
   now?: () => Date;
   log?: (msg: string) => void;
+  /** "off" disables plan limits (development / self-hosting). */
+  billingMode?: string;
+}
+
+/** Per-run view of a business: its settings plus how many more requests its plan allows. */
+interface BusinessContext {
+  business: Business;
+  canSend: boolean;
+  remaining: number;
+}
+
+async function loadContext(id: string, deps: Deps, now: Date): Promise<BusinessContext | null> {
+  const business = await deps.store.getBusiness(id);
+  if (!business) return null;
+  const ent = getEntitlement(business, { now, timezone: business.timezone, billingMode: deps.billingMode });
+  const used = ent.canSend && Number.isFinite(ent.limit) ? await deps.store.countSentSince(id, ent.usageSince) : 0;
+  return { business, canSend: ent.canSend, remaining: ent.limit - used };
 }
 
 /**
@@ -51,7 +69,7 @@ export async function sendDueRequests(deps: Deps): Promise<RunSummary> {
       summary.recoveredStuck++;
     }
 
-    const businesses = new Map<string, Business | null>();
+    const contexts = new Map<string, BusinessContext | null>();
     const due = await deps.store.listDue(now(), deps.config.batchSize);
     log(`${due.length} due request(s).`);
 
@@ -60,8 +78,8 @@ export async function sendDueRequests(deps: Deps): Promise<RunSummary> {
         log("Time budget used up; the rest goes out next run.");
         break;
       }
-      if (!businesses.has(req.businessId)) businesses.set(req.businessId, await deps.store.getBusiness(req.businessId));
-      const outcome = await processOne(req, businesses.get(req.businessId) ?? null, deps, now());
+      if (!contexts.has(req.businessId)) contexts.set(req.businessId, await loadContext(req.businessId, deps, now()));
+      const outcome = await processOne(req, contexts.get(req.businessId) ?? null, deps, now());
       summary[outcome]++;
     }
   } finally {
@@ -72,11 +90,18 @@ export async function sendDueRequests(deps: Deps): Promise<RunSummary> {
 
 type Outcome = "sent" | "retrying" | "failed" | "skipped" | "deferred";
 
-async function processOne(req: ReviewRequest, business: Business | null, deps: Deps, now: Date): Promise<Outcome> {
+async function processOne(req: ReviewRequest, ctx: BusinessContext | null, deps: Deps, now: Date): Promise<Outcome> {
   const { store } = deps;
 
-  if (!business) {
+  if (!ctx) {
     await store.updateRequest(req.id, { status: "cancelled", error: "Business no longer exists" });
+    return "skipped";
+  }
+  const { business } = ctx;
+
+  // Plan limits: skip rather than hold — a request sent weeks late after an upgrade feels odd.
+  if (!ctx.canSend || ctx.remaining <= 0) {
+    await store.updateRequest(req.id, { status: "skipped", skipReason: ctx.canSend ? "plan_limit" : "subscription_inactive", sendAt: null });
     return "skipped";
   }
 
@@ -122,6 +147,7 @@ async function processOne(req: ReviewRequest, business: Business | null, deps: D
   }
 
   if (result.ok) {
+    ctx.remaining--;
     await store.updateRequest(req.id, { status: "sent", sentAt: now, providerMessageId: result.providerMessageId, error: null });
     return "sent";
   }

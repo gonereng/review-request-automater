@@ -26,12 +26,13 @@ export default async function main({ req, res, log, error }: Context) {
   }
 
   try {
-    const { sms, email, config } = sendersFromEnv(env, log);
+    const { sms, email, config, billingMode } = sendersFromEnv(env, log);
     const summary = await sendDueRequests({
       store: new AppwriteSenderStore(createTables({ endpoint, projectId, apiKey })),
       sms,
       email,
       config,
+      billingMode,
       log,
     });
     log(JSON.stringify(summary));

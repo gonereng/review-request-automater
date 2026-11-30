@@ -57,6 +57,14 @@ export function rowToBusiness(row: Row): Business {
     smsTemplate: row.smsTemplate ?? null,
     emailSubject: row.emailSubject ?? null,
     emailBody: row.emailBody ?? null,
+    createdAt: new Date(row.$createdAt),
+    trialEndsAt: toDate(row.trialEndsAt),
+    plan: row.plan ?? null,
+    subscriptionStatus: row.subscriptionStatus ?? null,
+    currentPeriodEnd: toDate(row.currentPeriodEnd),
+    cancelAtPeriodEnd: !!row.cancelAtPeriodEnd,
+    stripeCustomerId: row.stripeCustomerId ?? null,
+    stripeSubscriptionId: row.stripeSubscriptionId ?? null,
   };
 }
 
@@ -156,12 +164,20 @@ export async function getBusinessByOwner(db: TablesDB, userId: string): Promise<
   return res.rows[0] ? rowToBusiness(res.rows[0]) : null;
 }
 
-export type NewBusiness = Omit<Business, "id">;
+export type NewBusiness = Omit<Business, "id" | "createdAt">;
+
+/** Dates → ISO strings for Appwrite datetime columns. */
+function businessData(patch: Partial<NewBusiness>): Record<string, unknown> {
+  const data: Record<string, unknown> = { ...patch };
+  for (const k of ["trialEndsAt", "currentPeriodEnd"] as const)
+    if (patch[k] !== undefined) data[k] = patch[k] ? patch[k]!.toISOString() : null;
+  return data;
+}
 
 /** One business per owner for now; the unique index on ownerUserId makes double-submits safe. */
 export async function createBusiness(db: TablesDB, ownerUserId: string, data: NewBusiness): Promise<Business> {
   try {
-    const row = await db.createRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: ID.unique(), data: { ...data, ownerUserId } });
+    const row = await db.createRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: ID.unique(), data: { ...businessData(data), ownerUserId } });
     return rowToBusiness(row);
   } catch (err) {
     if (err instanceof AppwriteException && err.code === 409) {
@@ -173,7 +189,33 @@ export async function createBusiness(db: TablesDB, ownerUserId: string, data: Ne
 }
 
 export async function updateBusiness(db: TablesDB, id: string, patch: Partial<NewBusiness>): Promise<Business> {
-  return rowToBusiness(await db.updateRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: id, data: patch }));
+  return rowToBusiness(await db.updateRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: id, data: businessData(patch) }));
+}
+
+export async function getBusinessByStripeCustomer(db: TablesDB, customerId: string): Promise<Business | null> {
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.businesses,
+    queries: [Query.equal("stripeCustomerId", customerId), Query.limit(1)],
+  });
+  return res.rows[0] ? rowToBusiness(res.rows[0]) : null;
+}
+
+/** Review requests actually sent since `since` (for plan limits). */
+export async function countSentSince(db: TablesDB, businessId: string, since: Date): Promise<number> {
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.reviewRequests,
+    queries: [
+      Query.equal("businessId", businessId),
+      Query.equal("status", "sent"),
+      Query.greaterThanEqual("sentAt", since.toISOString()),
+      Query.select(["$id"]),
+      Query.limit(1),
+    ],
+    total: true,
+  });
+  return res.total;
 }
 
 export async function getBusiness(db: TablesDB, id: string): Promise<Business | null> {

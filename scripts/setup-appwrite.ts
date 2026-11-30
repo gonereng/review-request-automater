@@ -33,8 +33,19 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { type: "string", key: "smsTemplate", size: 480 },
       { type: "string", key: "emailSubject", size: 150 },
       { type: "string", key: "emailBody", size: 2000 },
+      // Billing (mirrored from Stripe by the webhook)
+      { type: "datetime", key: "trialEndsAt" },
+      { type: "enum", key: "plan", elements: ["starter", "pro"] },
+      { type: "string", key: "subscriptionStatus", size: 32 },
+      { type: "datetime", key: "currentPeriodEnd" },
+      { type: "bool", key: "cancelAtPeriodEnd", default: false },
+      { type: "string", key: "stripeCustomerId", size: 64 },
+      { type: "string", key: "stripeSubscriptionId", size: 64 },
     ],
-    indexes: [{ key: "uniq_owner", type: TablesDBIndexType.Unique, columns: ["ownerUserId"] }],
+    indexes: [
+      { key: "uniq_owner", type: TablesDBIndexType.Unique, columns: ["ownerUserId"] },
+      { key: "by_stripe_customer", type: TablesDBIndexType.Key, columns: ["stripeCustomerId"] },
+    ],
   },
   [TABLES.apiKeys]: {
     name: "API keys",
@@ -82,6 +93,7 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { key: "by_business_phone", type: TablesDBIndexType.Key, columns: ["businessId", "phone"] },
       { key: "by_business_email", type: TablesDBIndexType.Key, columns: ["businessId", "email"] },
       { key: "due", type: TablesDBIndexType.Key, columns: ["status", "sendAt"] },
+      { key: "usage", type: TablesDBIndexType.Key, columns: ["businessId", "status", "sentAt"] },
       { key: "stuck", type: TablesDBIndexType.Key, columns: ["status", "$updatedAt"] },
       { key: "uniq_link", type: TablesDBIndexType.Unique, columns: ["linkToken"] },
       { key: "by_business_created", type: TablesDBIndexType.Key, columns: ["businessId", "$createdAt"] },

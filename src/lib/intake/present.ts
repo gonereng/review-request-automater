@@ -6,6 +6,8 @@ export const SKIP_REASON_TEXT: Record<SkipReason, string> = {
   asked_recently: "Already asked recently",
   too_old: "Service is too old",
   opted_out: "Customer opted out",
+  subscription_inactive: "Subscription inactive",
+  plan_limit: "Monthly plan limit reached",
 };
 
 /** Stable public JSON shape for API responses and UI result tables. */

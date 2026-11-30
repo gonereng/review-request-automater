@@ -49,6 +49,8 @@ export interface SenderStore {
   /** status = sending AND updated before `before` — runs that crashed mid-send. */
   listStuckSending(before: Date, limit: number): Promise<ReviewRequest[]>;
   getBusiness(id: string): Promise<Business | null>;
+  /** Requests with status "sent" and sentAt >= since (for plan limits). */
+  countSentSince(businessId: string, since: Date): Promise<number>;
   optedOut(businessId: string, addresses: string[]): Promise<Set<string>>;
   addOptOut(businessId: string, channel: Channel, address: string, source: string): Promise<void>;
   updateRequest(id: string, patch: RequestPatch): Promise<void>;
