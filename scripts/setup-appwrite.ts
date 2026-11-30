@@ -1,10 +1,9 @@
 /**
- * Creates the database, tables, columns and indexes (idempotent), then a demo business + API key.
+ * Creates the database, tables, columns and indexes. Safe to re-run: it also migrates older setups.
  * Usage: npm run setup:appwrite
  */
-import { AppwriteException, ID, TablesDBIndexType, type TablesDB } from "node-appwrite";
+import { AppwriteException, TablesDBIndexType, type TablesDB } from "node-appwrite";
 import { adminTables, DB_ID, TABLES } from "../src/lib/appwrite/server";
-import { createApiKey } from "../src/lib/auth/api-keys";
 import { REQUEST_STATUSES, SKIP_REASONS } from "../src/lib/intake/types";
 
 type Col =
@@ -32,7 +31,7 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { type: "bool", key: "emailEnabled", default: true },
       { type: "string", key: "ownerUserId", size: 36 },
     ],
-    indexes: [{ key: "by_owner", type: TablesDBIndexType.Key, columns: ["ownerUserId"] }],
+    indexes: [{ key: "uniq_owner", type: TablesDBIndexType.Unique, columns: ["ownerUserId"] }],
   },
   [TABLES.apiKeys]: {
     name: "API keys",
@@ -160,31 +159,7 @@ async function main() {
       await ignoreExisting(() => db.createIndex({ databaseId: DB_ID, tableId, key: i.key, type: i.type, columns: i.columns }));
   }
 
-  if (process.env.DEV_BUSINESS_ID) {
-    console.log(`\nDEV_BUSINESS_ID already set (${process.env.DEV_BUSINESS_ID}); skipping demo business.`);
-    return;
-  }
-
-  const business = await db.createRow({
-    databaseId: DB_ID,
-    tableId: TABLES.businesses,
-    rowId: ID.unique(),
-    data: {
-      name: "Demo Business",
-      googleReviewUrl: "https://search.google.com/local/writereview?placeid=REPLACE_ME",
-      timezone: process.env.DEMO_TIMEZONE ?? "America/New_York",
-      country: process.env.DEMO_COUNTRY ?? "US",
-      delayHours: 24,
-      sendWindowStart: 9,
-      sendWindowEnd: 20,
-      cooldownDays: 90,
-      smsEnabled: true,
-      emailEnabled: true,
-    },
-  });
-  const key = await createApiKey(db, business.$id, "Default");
-  console.log(`\nDemo business created. Add to .env.local:\n\n  DEV_BUSINESS_ID=${business.$id}\n`);
-  console.log(`Webhook API key (shown once):\n\n  ${key}\n`);
+  console.log("\nDone. Start the app, sign up, and create your business in onboarding.");
 }
 
 main().catch((e) => {

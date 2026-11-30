@@ -144,6 +144,31 @@ export async function findRequestByToken(db: TablesDB, token: string): Promise<R
   return res.rows[0] ? rowToReviewRequest(res.rows[0]) : null;
 }
 
+export async function getBusinessByOwner(db: TablesDB, userId: string): Promise<Business | null> {
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.businesses,
+    queries: [Query.equal("ownerUserId", userId), Query.limit(1)],
+  });
+  return res.rows[0] ? rowToBusiness(res.rows[0]) : null;
+}
+
+export type NewBusiness = Omit<Business, "id">;
+
+/** One business per owner for now; the unique index on ownerUserId makes double-submits safe. */
+export async function createBusiness(db: TablesDB, ownerUserId: string, data: NewBusiness): Promise<Business> {
+  try {
+    const row = await db.createRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: ID.unique(), data: { ...data, ownerUserId } });
+    return rowToBusiness(row);
+  } catch (err) {
+    if (err instanceof AppwriteException && err.code === 409) {
+      const existing = await getBusinessByOwner(db, ownerUserId);
+      if (existing) return existing;
+    }
+    throw err;
+  }
+}
+
 export async function getBusiness(db: TablesDB, id: string): Promise<Business | null> {
   try {
     return rowToBusiness(await db.getRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: id }));

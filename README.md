@@ -13,7 +13,8 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Click tracking (`/r/…`) + email unsubscribe (`/u/…`) | ✅ built |
 | Conversion dashboard (`/dashboard`) | ✅ built |
 | Real review counts (Google Business Profile API) | ⏳ |
-| Login / multi-business auth | ⏳ (dashboard uses `DEV_BUSINESS_ID` for now) |
+| Login: email + password, magic link, Google | ✅ built |
+| Settings page (review link, delay, sending hours, message text) | ⏳ next |
 
 ## How intake works
 
@@ -78,10 +79,28 @@ The request list moved to `/dashboard/requests`.
 ```bash
 npm install
 cp .env.example .env.local   # fill in Appwrite endpoint, project ID and API key
-npm run setup:appwrite       # creates DB, tables, indexes, demo business + webhook key
-# copy the printed DEV_BUSINESS_ID into .env.local
-npm run dev                  # http://localhost:3000
+npm run setup:appwrite       # creates DB, tables and indexes (safe to re-run)
+npm run dev                  # http://localhost:3000 → sign up → onboarding creates your business
 ```
+
+### Appwrite console settings for login
+
+1. **Auth → Settings:** enable *Email/Password* and *Magic URL*.
+2. **Overview → Platforms:** add a *Web* platform with your app's hostname (`localhost` for dev). Appwrite only redirects magic links and Google sign-in to registered hostnames.
+3. **Auth → Settings → Google:** enable it and paste a Client ID and Secret from Google Cloud Console (APIs & Services → Credentials → OAuth client ID, type "Web application"). Add the redirect URI that Appwrite shows there to the Google client's *Authorized redirect URIs*.
+4. **API key scopes:** besides the database scopes, add `sessions.write`, `users.read` and `users.write`.
+
+## How login works
+
+All three methods end in an Appwrite session whose secret is kept in an httpOnly cookie (`rra_session`). The browser never talks to Appwrite directly.
+
+- **Email + password:** server actions call `account.create` / `createEmailPasswordSession` with the server API key.
+- **Magic link:** `createMagicURLToken` (creates the account on first use). Appwrite emails a link to `/auth/callback?userId=…&secret=…`, which exchanges it for a session. Also serves as "forgot password".
+- **Google:** `createOAuth2Token` → Google → Appwrite → the same `/auth/callback`.
+
+After sign-in, users without a business go to `/onboarding` (name, Google review link, country, time zone). Each user owns one business. Every dashboard page and action loads the business via the session (`getCurrentBusiness()`), so users only ever see their own data. The webhook API still authenticates with API keys.
+
+Appwrite doesn't rate-limit requests made with an API key, so sign-in (8 attempts per email and 30 per IP per 15 min), sign-up and magic links are rate-limited in `src/lib/auth/rate-limit.ts`. That limiter keeps its counts in memory: with several server instances, move it to a shared store.
 
 ## Webhook API
 

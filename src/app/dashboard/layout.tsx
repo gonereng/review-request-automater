@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { signOut } from "@/app/auth/actions";
+import { requireUser } from "@/lib/auth/session";
 
 const nav = [
   { href: "/dashboard", label: "Overview" },
@@ -8,7 +10,8 @@ const nav = [
   { href: "/dashboard/api", label: "Webhook API" },
 ];
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900">
       <header className="border-b border-zinc-200 bg-white">
@@ -21,6 +24,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
             ))}
           </nav>
+          <form action={signOut} className="ml-auto flex items-center gap-3 text-sm">
+            <span className="hidden max-w-48 truncate text-zinc-500 sm:inline" title={user.email}>
+              {user.email}
+            </span>
+            <button className="text-zinc-600 hover:text-zinc-900">Sign out</button>
+          </form>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
