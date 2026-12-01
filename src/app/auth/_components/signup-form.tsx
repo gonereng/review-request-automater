@@ -20,7 +20,7 @@ export function SignupForm() {
       <label className="block space-y-1">
         <span className="text-sm font-medium">Password</span>
         <input name="password" type="password" autoComplete="new-password" required minLength={8} className={inputClass} />
-        <span className="text-xs text-zinc-500">At least 8 characters</span>
+        <span className="text-xs text-neutral-500">At least 8 characters</span>
       </label>
       <button disabled={pending} className={primaryButton}>
         {pending ? "Creating account…" : "Create account"}

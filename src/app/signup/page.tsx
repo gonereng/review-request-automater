@@ -17,7 +17,7 @@ export default async function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-zinc-900 underline-offset-2 hover:underline">
+          <Link href="/login" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
             Sign in
           </Link>
         </>
@@ -27,7 +27,7 @@ export default async function SignupPage() {
       <Divider />
       <SignupForm />
       <details className="text-sm">
-        <summary className="cursor-pointer text-center text-zinc-600">Prefer no password? Get a sign-in link by email</summary>
+        <summary className="cursor-pointer text-center text-neutral-600">Prefer no password? Get a sign-in link by email</summary>
         <div className="mt-4">
           <MagicLinkForm next="/onboarding" />
         </div>

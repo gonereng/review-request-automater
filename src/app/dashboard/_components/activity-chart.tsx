@@ -4,23 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import type { SeriesPoint } from "@/lib/stats/compute";
 import { viz } from "./chart-tokens";
 
-const HEIGHT = 220;
-const M = { top: 12, right: 8, bottom: 28, left: 40 };
+const HEIGHT = 300;
+const M = { top: 12, right: 8, bottom: 28, left: 52 };
 const GAP = 2; // surface gap between the two touching columns
 
 function niceTicks(max: number): number[] {
   if (max <= 0) return [0, 1];
   const rough = max / 4;
   const mag = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= rough) ?? 10 * mag;
+  // Counts are integers, so a fractional step would round into duplicate ticks (0, 0.5, 1 → 0, 1, 1).
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= rough) ?? 10 * mag);
   const top = Math.ceil(max / step) * step;
   return Array.from({ length: Math.round(top / step) + 1 }, (_, i) => Math.round(i * step));
 }
 
-/** Column with a 4px rounded data-end and a square baseline. */
+/** Column with a 2px rounded data-end and a square baseline. */
 function columnPath(x: number, y: number, w: number, h: number) {
   if (h <= 0) return "";
-  const r = Math.min(4, h, w / 2);
+  const r = Math.min(2, h, w / 2);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
 
@@ -55,22 +56,17 @@ export function ActivityChart({ series, bucket }: { series: SeriesPoint[]; bucke
 
   return (
     <div className="space-y-3">
-      <ul className="flex gap-4 text-sm" style={{ color: viz.inkSecondary }} aria-hidden>
-        {(
-          [
-            ["Sent", viz.sent],
-            ["Clicked", viz.clicked],
-          ] as const
-        ).map(([label, color]) => (
-          <li key={label} className="flex items-center gap-1.5">
-            <span className="inline-block size-2.5 rounded-sm" style={{ background: color }} />
-            {label}
-          </li>
-        ))}
-      </ul>
-
       <div ref={ref} className="relative" onPointerLeave={() => setActive(null)}>
         <svg width={width} height={HEIGHT} role="img" aria-label="Review requests sent and clicked over time" className="block">
+          <text
+            transform={`translate(12 ${M.top + innerH / 2}) rotate(-90)`}
+            textAnchor="middle"
+            fontSize={11}
+            fontWeight={600}
+            fill={viz.inkSecondary}
+          >
+            Requests
+          </text>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? viz.baseline : viz.grid} strokeWidth={1} />
@@ -140,6 +136,20 @@ export function ActivityChart({ series, bucket }: { series: SeriesPoint[]; bucke
         )}
       </div>
 
+      <ul className="flex justify-center gap-3 text-xs" style={{ color: viz.ink }} aria-hidden>
+        {(
+          [
+            ["Sent", viz.sent],
+            ["Clicked", viz.clicked],
+          ] as const
+        ).map(([label, color]) => (
+          <li key={label} className="flex items-center gap-1">
+            <span className="inline-block size-2.5" style={{ background: color }} />
+            {label}
+          </li>
+        ))}
+      </ul>
+
       <details className="text-sm">
         <summary className="cursor-pointer" style={{ color: viz.inkSecondary }}>
           Show data table
@@ -153,7 +163,7 @@ export function ActivityChart({ series, bucket }: { series: SeriesPoint[]; bucke
                 <th className="py-1 pr-4 text-right font-medium">Clicked</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-neutral-100">
               {series.map((pt) => (
                 <tr key={pt.date}>
                   <td className="py-1 pr-4">{labelFor(pt.date, bucket)}</td>

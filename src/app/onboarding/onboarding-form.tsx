@@ -28,14 +28,14 @@ export function OnboardingForm({
       <label className="block space-y-1">
         <span className="text-sm font-medium">Business name</span>
         <input name="name" required maxLength={120} placeholder="Joe's Plumbing" className={inputClass} />
-        <span className="text-xs text-zinc-500">Shown to customers in texts and emails</span>
+        <span className="text-xs text-neutral-500">Shown to customers in texts and emails</span>
       </label>
 
       <label className="block space-y-1">
         <span className="text-sm font-medium">Google review link</span>
         <input name="googleReviewUrl" type="url" required placeholder="https://g.page/r/…/review" className={inputClass} />
       </label>
-      <details className="-mt-2 text-xs text-zinc-600">
+      <details className="-mt-2 text-xs text-neutral-600">
         <summary className="cursor-pointer">Where do I find this?</summary>
         <ol className="mt-2 list-inside list-decimal space-y-1">
           <li>Search for your business on Google while signed in as the owner.</li>
@@ -66,7 +66,7 @@ export function OnboardingForm({
           </select>
         </label>
       </div>
-      <p className="-mt-2 text-xs text-zinc-500">
+      <p className="-mt-2 text-xs text-neutral-500">
         Requests go out 24 hours after a service, between 9:00 and 20:00 your time. You can change this later.
       </p>
 

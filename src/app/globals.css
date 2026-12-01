@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+/* Design tokens follow the InApp dashboard look: Poppins, warm orange primary, neutral grays. */
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-primary: #e66239;
+  --color-primary-hover: #cf5330;
+  --color-primary-subtle: #fae0d7;
+  --color-success: #00c951;
+  --color-success-subtle: #ccf4dc;
+  --color-info: #00b8db;
+  --color-info-subtle: #ccf1f8;
+  --color-warning: #f0b100;
+  --color-warning-subtle: #fcefcc;
+  --color-danger: #fb2c36;
+  --color-danger-subtle: #fed5d7;
+  --color-line: #e5e5e5;
+}
+
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #fff;
+  color: #171717;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addManualEvent, type ManualState } from "../actions";
 
-const input = "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base focus:border-zinc-900 focus:outline-none";
+const input = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none";
 
 export function ManualEntryForm() {
   const [state, action, pending] = useActionState<ManualState, FormData>(addManualEvent, null);
@@ -20,7 +20,7 @@ export function ManualEntryForm() {
   }, [result]);
 
   return (
-    <form ref={formRef} action={action} className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5">
+    <form ref={formRef} action={action} className="space-y-4 rounded-md border border-line bg-white p-5">
       {result && <ResultBanner result={result} name={state?.customerName} />}
 
       <label className="block space-y-1">
@@ -38,7 +38,7 @@ export function ManualEntryForm() {
           <input name="email" type="email" autoComplete="off" className={input} />
         </label>
       </div>
-      <p className="-mt-2 text-xs text-zinc-500">At least one is required. SMS is used when there&apos;s consent, otherwise email.</p>
+      <p className="-mt-2 text-xs text-neutral-500">At least one is required. SMS is used when there&apos;s consent, otherwise email.</p>
 
       <label className="flex items-start gap-2 text-sm">
         <input name="smsConsent" type="checkbox" className="mt-0.5 size-4" />
@@ -59,7 +59,7 @@ export function ManualEntryForm() {
       </fieldset>
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-zinc-600">Optional details</summary>
+        <summary className="cursor-pointer text-neutral-600">Optional details</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
             <span className="text-sm font-medium">Staff member</span>
@@ -75,7 +75,7 @@ export function ManualEntryForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-zinc-900 px-4 py-2.5 font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-hover disabled:opacity-50"
       >
         {pending ? "Saving…" : "Schedule review request"}
       </button>
@@ -96,7 +96,7 @@ function ResultBanner({ result, name }: { result: NonNullable<ManualState>["resu
     case "skipped":
       return <div className={`${box} bg-amber-50 text-amber-800`}>Saved {name}, but no request will be sent: {result.message}.</div>;
     case "duplicate":
-      return <div className={`${box} bg-zinc-100 text-zinc-700`}>{name} was already added for this service.</div>;
+      return <div className={`${box} bg-neutral-100 text-neutral-700`}>{name} was already added for this service.</div>;
     case "invalid":
       return (
         <div className={`${box} bg-red-50 text-red-800`}>

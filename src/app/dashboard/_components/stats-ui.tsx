@@ -1,88 +1,124 @@
-import type { BreakdownRow } from "@/lib/stats/compute";
-import { compact, pct, viz } from "./chart-tokens";
+import Link from "next/link";
+import { Icon, type IconName } from "./icon";
 
-/** Signed change vs the previous period. Rates compare in percentage points. */
-export function Delta({ now, prev, kind, period }: { now: number | null; prev: number | null; kind: "count" | "rate"; period: string }) {
-  if (now == null || prev == null) return <span style={{ color: viz.inkSecondary }}>No data for previous {period}</span>;
-  let diff: number;
-  let text: string;
-  if (kind === "rate") {
-    diff = Math.round((now - prev) * 100);
-    text = `${Math.abs(diff)} pts`;
-  } else {
-    if (prev === 0) return <span style={{ color: viz.inkSecondary }}>None in previous {period}</span>;
-    diff = Math.round(((now - prev) / prev) * 100);
-    text = `${Math.abs(diff)}%`;
-  }
-  const color = diff > 0 ? viz.deltaUp : diff < 0 ? viz.deltaDown : viz.inkSecondary;
-  const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "";
-  return (
-    <span>
-      <span style={{ color }} className="font-medium">
-        {arrow && <span aria-hidden>{arrow} </span>}
-        {diff > 0 ? "up " : diff < 0 ? "down " : "no change"}
-        {diff !== 0 && text}
-      </span>{" "}
-      <span style={{ color: viz.inkSecondary }}>vs previous {period}</span>
-    </span>
-  );
-}
+/** Full class strings per tone, so Tailwind can see them. */
+const tones = {
+  primary: { card: "bg-primary/10 border-primary/25", solid: "bg-primary", text: "text-primary", badge: "bg-primary-subtle text-primary border-primary" },
+  success: { card: "bg-success/10 border-success/25", solid: "bg-success", text: "text-success", badge: "bg-success-subtle text-success border-success" },
+  info: { card: "bg-info/10 border-info/25", solid: "bg-info", text: "text-info", badge: "bg-info-subtle text-info border-info" },
+  warning: { card: "bg-warning/10 border-warning/25", solid: "bg-warning", text: "text-warning", badge: "bg-warning-subtle text-warning border-warning" },
+  danger: { card: "bg-danger/10 border-danger/25", solid: "bg-danger", text: "text-danger", badge: "bg-danger-subtle text-danger border-danger" },
+  neutral: { card: "bg-neutral-100 border-line", solid: "bg-neutral-500", text: "text-neutral-500", badge: "bg-neutral-100 text-neutral-600 border-neutral-400" },
+};
+export type Tone = keyof typeof tones;
 
-export function StatTile({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
+/** Tinted headline tile: icon square, label, big number, change line. */
+export function StatCard({ tone, icon, label, value, note }: { tone: Tone; icon: IconName; label: string; value: string; note: string }) {
+  const t = tones[tone];
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
-      <div className="text-sm" style={{ color: viz.inkSecondary }}>
-        {label}
+    <div className={`flex gap-4 rounded-md border p-6 ${t.card}`}>
+      <span className={`grid size-10 shrink-0 place-items-center rounded-md text-white ${t.solid}`}>
+        <Icon name={icon} className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <h2 className="mb-4 leading-tight">{label}</h2>
+        <div className="text-2xl leading-tight font-bold tabular-nums">{value}</div>
+        <p className={`mt-0.5 text-xs ${t.text}`}>{note}</p>
       </div>
-      <div className="mt-1 text-2xl font-semibold" style={{ color: viz.ink }}>
-        {value}
-      </div>
-      {children && <div className="mt-1 text-xs">{children}</div>}
     </div>
   );
 }
 
-export function BreakdownTable({ title, rows, empty }: { title: string; rows: BreakdownRow[]; empty: string }) {
+/** White tile with icon top-right and a footer line with a link. */
+export function MetricCard({
+  tone,
+  icon,
+  label,
+  value,
+  footer,
+  href,
+}: {
+  tone: Tone;
+  icon: IconName;
+  label: string;
+  value: string;
+  footer: React.ReactNode;
+  href?: string;
+}) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4">
-      <h3 className="mb-3 font-medium" style={{ color: viz.ink }}>
-        {title}
-      </h3>
-      {rows.length === 0 ? (
-        <p className="text-sm" style={{ color: viz.inkSecondary }}>
-          {empty}
-        </p>
-      ) : (
-        <table className="w-full text-left text-sm tabular-nums">
-          <thead className="text-xs uppercase" style={{ color: viz.inkSecondary }}>
-            <tr>
-              <th className="pb-1 font-medium" />
-              <th className="pb-1 text-right font-medium">Sent</th>
-              <th className="pb-1 text-right font-medium">Clicked</th>
-              <th className="pb-1 pl-3 font-medium">Click rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key}>
-                <td className="max-w-[10rem] truncate py-1.5 pr-2" title={r.key}>
-                  {r.key}
-                </td>
-                <td className="py-1.5 text-right">{compact(r.sent)}</td>
-                <td className="py-1.5 text-right">{compact(r.clicked)}</td>
-                <td className="py-1.5 pl-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-9 text-right">{pct(r.clickRate)}</span>
-                    <span className="hidden h-2 w-20 overflow-hidden rounded-full sm:block" style={{ background: viz.meterTrack }} aria-hidden>
-                      <span className="block h-full rounded-full" style={{ width: `${(r.clickRate ?? 0) * 100}%`, background: viz.meterFill }} />
-                    </span>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+    <div className="rounded-md border border-line bg-white px-6 py-6">
+      <div className="flex items-start justify-between gap-4 pb-9">
+        <div>
+          <div className="mb-2 text-xl leading-tight font-bold tabular-nums">{value}</div>
+          <div>{label}</div>
+        </div>
+        <span className={tones[tone].text}>
+          <Icon name={icon} className="size-7" />
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-4 border-t border-line pt-5 text-xs text-neutral-600">
+        <span>{footer}</span>
+        {href && (
+          <Link href={href} className="text-primary underline hover:text-primary-hover">
+            View
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Panel({ title, action, children, className = "" }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`flex flex-col rounded-md border border-line bg-white ${className}`}>
+      <div className="flex min-h-[61px] items-center justify-between gap-4 border-b border-line px-6 py-3">
+        <h2 className="text-[17.5px] leading-tight">{title}</h2>
+        {action}
+      </div>
+      {children}
     </section>
+  );
+}
+
+/** Small outlined label used in panel headers (the template's "Today" / "Weekly" chip). */
+export function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded border border-neutral-500 px-2 py-1 text-xs whitespace-nowrap text-neutral-600">{children}</span>;
+}
+
+export function Badge({ tone, outline = false, children }: { tone: Tone; outline?: boolean; children: React.ReactNode }) {
+  return (
+    <span className={`inline-block rounded-md px-[7px] py-1 text-[10.5px] leading-none font-bold whitespace-nowrap ${tones[tone].badge} ${outline ? "border" : "border-0"}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Rounded-square placeholder in place of the template's product photos. */
+export function Initials({ name }: { name: string }) {
+  const letters = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+  return (
+    <span className="grid size-12 shrink-0 place-items-center rounded-md bg-neutral-100 text-sm font-medium text-neutral-600 uppercase" aria-hidden>
+      {letters || "?"}
+    </span>
+  );
+}
+
+export function ListRow({ name, detail, end }: { name: string; detail: React.ReactNode; end: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-4 border-b border-line px-4 py-2 last:border-0">
+      <Initials name={name} />
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 truncate" title={name}>
+          {name}
+        </p>
+        <p className="truncate text-xs text-neutral-600">{detail}</p>
+      </div>
+      <div className="shrink-0 text-right">{end}</div>
+    </li>
   );
 }

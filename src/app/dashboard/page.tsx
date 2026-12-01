@@ -1,3 +1,4 @@
+import { listRecentRequests } from "@/lib/appwrite/repo";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { computeStats, periodBounds, PERIODS, type PeriodDays } from "@/lib/stats/compute";
 import { loadStatRows } from "@/lib/stats/load";
@@ -13,8 +14,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const now = new Date();
   // Load the current and the previous period in one go, for the "vs previous" deltas.
   const { prevStart } = periodBounds(days, business.timezone, now);
-  const { rows, truncated } = await loadStatRows(scope, prevStart);
+  const [{ rows, truncated }, recent] = await Promise.all([loadStatRows(scope, prevStart), listRecentRequests(scope, 5)]);
   const stats = computeStats(rows, { days, timezone: business.timezone, now });
 
-  return <OverviewView business={business} stats={stats} truncated={truncated} />;
+  return <OverviewView business={business} stats={stats} recent={recent} truncated={truncated} />;
 }

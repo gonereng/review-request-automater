@@ -12,15 +12,15 @@ import {
 } from "@/lib/sender/templates";
 import { saveMessages, saveProfile, saveSending, sendTestAction, type SettingsState, type TestSendState } from "./actions";
 
-const input = "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base focus:border-zinc-900 focus:outline-none";
+const input = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none";
 const label = "block space-y-1";
 const labelText = "text-sm font-medium";
-const hint = "text-xs text-zinc-500";
+const hint = "text-xs text-neutral-500";
 
 function SaveBar({ state, pending }: { state: SettingsState; pending: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      <button disabled={pending} className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50">
+      <button disabled={pending} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50">
         {pending ? "Saving…" : "Save"}
       </button>
       <span aria-live="polite" className="text-sm">
@@ -148,7 +148,7 @@ export function SendingForm({
               </option>
             ))}
           </select>
-          <span className="text-sm text-zinc-500">and</span>
+          <span className="text-sm text-neutral-500">and</span>
           <select name="sendWindowEnd" defaultValue={initial.sendWindowEnd} aria-label="Latest hour" className={input}>
             {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
               <option key={h} value={h}>
@@ -204,9 +204,9 @@ const SAMPLE = { customerName: "Ann Lee", linkToken: "Xb3kP9qLm2Zt" };
 function PlaceholderHelp() {
   return (
     <p className={hint}>
-      Placeholders: <code className="rounded bg-zinc-100 px-1">{"{first_name}"}</code> customer&apos;s first name,{" "}
-      <code className="rounded bg-zinc-100 px-1">{"{business}"}</code> your business name,{" "}
-      <code className="rounded bg-zinc-100 px-1">{"{link}"}</code> the review link.
+      Placeholders: <code className="rounded bg-neutral-100 px-1">{"{first_name}"}</code> customer&apos;s first name,{" "}
+      <code className="rounded bg-neutral-100 px-1">{"{business}"}</code> your business name,{" "}
+      <code className="rounded bg-neutral-100 px-1">{"{link}"}</code> the review link.
     </p>
   );
 }
@@ -214,7 +214,7 @@ function PlaceholderHelp() {
 function ResetButton({ onClick, show }: { onClick: () => void; show: boolean }) {
   if (!show) return null;
   return (
-    <button type="button" onClick={onClick} className="text-xs text-zinc-600 underline-offset-2 hover:underline">
+    <button type="button" onClick={onClick} className="text-xs text-neutral-600 underline-offset-2 hover:underline">
       Reset to default
     </button>
   );
@@ -257,10 +257,10 @@ export function MessagesForm({
           </label>
           <div className="space-y-1">
             <span className={labelText}>Preview</span>
-            <div className="rounded-2xl bg-zinc-100 p-3">
+            <div className="rounded-2xl bg-neutral-100 p-3">
               <p className="max-w-xs whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm shadow-sm">{smsPreview}</p>
             </div>
-            <p className={`text-xs ${seg.segments > 1 ? "text-amber-700" : "text-zinc-500"}`}>
+            <p className={`text-xs ${seg.segments > 1 ? "text-amber-700" : "text-neutral-500"}`}>
               {seg.length} characters · {seg.segments} SMS segment{seg.segments > 1 ? "s" : ""}
               {seg.encoding === "UCS-2" && " (special characters or emoji shorten each segment to 70 characters)"}
               {seg.segments > 1 && ". Carriers bill each segment, so shorter is cheaper."}
@@ -284,21 +284,21 @@ export function MessagesForm({
               </span>
               <textarea name="emailBody" rows={10} maxLength={TEMPLATE_LIMITS.emailBody} value={body} onChange={(e) => setBody(e.target.value)} className={input} />
               <span className={hint}>
-                Put <code className="rounded bg-zinc-100 px-1">{"{link}"}</code> on its own line to show a “Leave a review” button there. An unsubscribe link is
+                Put <code className="rounded bg-neutral-100 px-1">{"{link}"}</code> on its own line to show a “Leave a review” button there. An unsubscribe link is
                 always added at the bottom.
               </span>
             </label>
           </div>
           <div className="space-y-1">
             <span className={labelText}>Preview</span>
-            <div className="overflow-hidden rounded-lg border border-zinc-200">
-              <div className="border-b border-zinc-200 bg-white px-3 py-2 text-sm">
-                <span className="text-zinc-500">From:</span> {businessName}
+            <div className="overflow-hidden rounded-md border border-line">
+              <div className="border-b border-neutral-200 bg-white px-3 py-2 text-sm">
+                <span className="text-neutral-500">From:</span> {businessName}
                 <br />
-                <span className="text-zinc-500">Subject:</span> <span className="font-medium">{email.subject}</span>
+                <span className="text-neutral-500">Subject:</span> <span className="font-medium">{email.subject}</span>
               </div>
               {/* Sandboxed: renders the exact email HTML without running anything. */}
-              <iframe title="Email preview" sandbox="" srcDoc={email.html} className="h-[26rem] w-full bg-zinc-100" />
+              <iframe title="Email preview" sandbox="" srcDoc={email.html} className="h-[26rem] w-full bg-neutral-100" />
             </div>
           </div>
         </div>
@@ -317,7 +317,7 @@ function TestSendPanel({ templates, ownerEmail }: { templates: { smsTemplate: st
   const [phone, setPhone] = useState("");
 
   return (
-    <form action={action} className="space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-4">
+    <form action={action} className="space-y-3 rounded-md border border-neutral-200 bg-neutral-50 p-4">
       <div>
         <h3 className="text-sm font-medium">Send a test</h3>
         <p className={hint}>Sends the texts above to you, even if you haven&apos;t saved them yet. Tests don&apos;t show up in your stats.</p>
@@ -366,7 +366,7 @@ function TestSendPanel({ templates, ownerEmail }: { templates: { smsTemplate: st
         )}
         <button
           disabled={pending}
-          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50"
+          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-50"
         >
           {pending ? "Sending…" : "Send test"}
         </button>

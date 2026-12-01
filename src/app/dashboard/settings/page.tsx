@@ -9,12 +9,12 @@ export const metadata = { title: "Settings · Review Requests" };
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="grid gap-4 border-t border-zinc-200 pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <section id={id} className="grid gap-4 border-t border-neutral-200 pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
       <div>
         <h2 className="font-medium">{title}</h2>
-        <p className="mt-1 text-sm text-zinc-600">{description}</p>
+        <p className="mt-1 text-sm text-neutral-600">{description}</p>
       </div>
-      <div className="rounded-lg border border-zinc-200 bg-white p-5">{children}</div>
+      <div className="rounded-md border border-line bg-white p-5">{children}</div>
     </section>
   );
 }
@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="text-2xl">Settings</h1>
 
       <Section id="business" title="Business" description="Shown to customers, and used to read phone numbers and dates.">
         <ProfileForm
