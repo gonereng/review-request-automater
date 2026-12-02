@@ -3,8 +3,9 @@
  *
  * Dark mode mirrors each color scale used by the app (50↔950, 100↔900, …, 500 stays), so
  * existing classes like `text-neutral-600`, `bg-neutral-100` or `bg-amber-50 text-amber-800`
- * get the right counterpart without touching every component. The landing page (`.lp-root`)
- * is always dark and keeps the original values.
+ * get the right counterpart without touching every component. Elements that look the same in
+ * both themes keep the original values: the landing page (`.lp-root`) and anything marked
+ * `.palette-fixed` (e.g. the always-dark code blocks in the docs).
  *
  *   node scripts/gen-dark-palette.mjs
  */
@@ -42,8 +43,8 @@ writeFileSync(
 ${mirrored.join("\n")}
 }
 
-/* The landing page is always dark and was designed with the original scales. */
-.dark .lp-root {
+/* Always-dark parts (landing page, code blocks) were designed with the original scales. */
+.dark :is(.lp-root, .palette-fixed) {
 ${original.join("\n")}
 }
 `,

@@ -10,6 +10,7 @@ const links = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
+  { href: "/docs", label: "Docs" },
 ];
 
 /** Sticky header: transparent over the hero, frosted once you scroll. Signed-in visitors get a dashboard link instead of log in / sign up. */

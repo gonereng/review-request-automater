@@ -486,6 +486,7 @@ export default async function LandingPage() {
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#pricing" className="hover:text-white">Pricing</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/docs" className="hover:text-white">Docs</Link>
             {signedIn ? (
               <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
             ) : (

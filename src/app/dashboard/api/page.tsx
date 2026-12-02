@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { listApiKeys } from "@/lib/auth/api-keys";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
@@ -30,6 +31,12 @@ export default async function ApiPage() {
         <h1 className="text-2xl">Webhook API</h1>
         <p className="text-sm text-neutral-600">
           Send completed services from any system, or connect it with Zapier, Make or n8n using a “Webhook / HTTP request” step.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link href="/docs" className="font-medium text-primary underline underline-offset-2">
+            Read the integration guides
+          </Link>{" "}
+          <span className="text-neutral-500">(including the n8n node and a ready-made workflow)</span>
         </p>
       </div>
 

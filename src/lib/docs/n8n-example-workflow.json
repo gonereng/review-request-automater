@@ -1,0 +1,61 @@
+{
+  "name": "Job completed → Review request",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "job-completed",
+        "options": {}
+      },
+      "id": "a1f0c6c2-4b1e-4e0a-9d3b-1c2d3e4f5a60",
+      "name": "Job completed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "job-completed"
+    },
+    {
+      "parameters": {
+        "resource": "service",
+        "operation": "report",
+        "customerName": "={{ $json.body.customer.name }}",
+        "phone": "={{ $json.body.customer.phone }}",
+        "email": "={{ $json.body.customer.email }}",
+        "smsConsent": "={{ $json.body.customer.smsOptIn === true }}",
+        "additionalFields": {
+          "completedAt": "={{ $json.body.job.completedAt }}",
+          "externalId": "={{ $json.body.job.id }}",
+          "serviceType": "={{ $json.body.job.service }}",
+          "staffName": "={{ $json.body.job.technician }}"
+        }
+      },
+      "id": "b2e1d7d3-5c2f-4f1b-8e4c-2d3e4f5a6b71",
+      "name": "Review Requests",
+      "type": "n8n-nodes-review-requests.reviewRequests",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Job completed": {
+      "main": [
+        [
+          {
+            "node": "Review Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "pinData": {}
+}

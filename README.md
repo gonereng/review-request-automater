@@ -227,6 +227,14 @@ Browsers never talk to Appwrite: the tables are created with no permissions, so 
 
 Database-level isolation (Appwrite Teams with row security, and dashboard reads running with the user's session) is the next step, best done together with staff accounts.
 
+## Docs
+
+Public integration docs at `/docs` (`src/app/docs`), in the app's light/dark style:
+- **Overview** (`/docs`): how integrations work, API keys, the Webhook API (fields, responses, limits) and what happens after sending. The skip reasons come from the app's own code, so they stay in sync.
+- **n8n** (`/docs/integrations/n8n`): install, connect, field mapping, an importable example workflow, results and troubleshooting. The example lives in `src/lib/docs/n8n-example-workflow.json` and is served both on the page (with a copy button) and as a download. It was tested in n8n 2.50: published, called via its webhook, and checked against the requests that arrived.
+
+Add a guide by creating a page under `src/app/docs/integrations/` and an entry in `src/app/docs/_components/nav.ts`.
+
 ## n8n community node
 
 `integrations/n8n-nodes-review-requests` is an n8n community node ("Review Requests" → *Report completed service*) that calls the webhook API. It has its own README, dependencies and build (`npm install && npm run build` inside that folder). It's built with n8n's official `@n8n/node-cli`, passes its strict community-node lint, and was tested end to end in n8n 2.50. `GET /api/v1/me` exists so the node's credential can check an API key.

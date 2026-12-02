@@ -125,8 +125,8 @@
   --color-blue-950: oklch(97% 0.014 254.604);
 }
 
-/* The landing page is always dark and was designed with the original scales. */
-.dark .lp-root {
+/* Always-dark parts (landing page, code blocks) were designed with the original scales. */
+.dark :is(.lp-root, .palette-fixed) {
   --color-neutral-50: oklch(98.5% 0 none);
   --color-neutral-100: oklch(97% 0 none);
   --color-neutral-200: oklch(92.2% 0 none);
