@@ -17,6 +17,30 @@ After a service is completed, automatically send the customer an SMS or email wi
 | Settings page (business, timing, channels, message texts) + API key revoking | ✅ built |
 | Billing: free trial, Starter/Pro plans via Stripe, monthly limits | ✅ built |
 
+## Docker
+
+One image runs the web app, the sending worker and the Appwrite setup script.
+
+```bash
+cp .env.example .env              # fill in Appwrite, PUBLIC_APP_URL, Twilio/Resend, Stripe
+docker compose run --rm setup     # once: create/migrate the Appwrite tables (safe to re-run)
+docker compose up -d --build      # web app on http://localhost:3000 (APP_PORT) + worker
+docker compose logs -f worker     # see requests going out
+```
+
+| Service | What it does |
+|---|---|
+| `app` | Next.js production server (standalone build, non-root user, health check on `/api/health`) |
+| `worker` | Sends due review requests every `SEND_INTERVAL_SECONDS` (default 60) and cleans up expired rate-limit counters. Replaces the scheduled Appwrite Function when self-hosting. Running both is safe, because they share a lock. Stops cleanly on `docker compose stop`. |
+| `setup` | One-off (`docker compose run --rm setup`): creates the database, tables and indexes |
+
+Things to know:
+- **Appwrite isn't included.** Use Appwrite Cloud or your own Appwrite installation, and make sure `APPWRITE_ENDPOINT` is reachable from inside the containers. If Appwrite runs on the same machine, `localhost` means the container itself: use the host's address or a shared Docker network.
+- **The build needs internet access:** npm packages and the Poppins font from Google Fonts (`next/font`). Behind a proxy with its own CA: `docker build --secret id=ca_cert,src=ca.pem .`
+- **Secrets stay out of the image.** `.env` is only read at runtime (`env_file`) and excluded by `.dockerignore`. Nothing is baked in at build time, so one image works for every environment.
+- **`PUBLIC_APP_URL` must be the address customers can open.** Review links in SMS and email point there, so not `localhost` in production. Put a reverse proxy with HTTPS (Caddy, Traefik, nginx) in front of port 3000.
+- Locally without Docker: `npm run worker` runs the same worker against `.env.local`.
+
 ## How intake works
 
 All three sources feed one pipeline, `ingestEvent()` in `src/lib/intake/ingest.ts`:

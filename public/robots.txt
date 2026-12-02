@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /api/
+Disallow: /r/
+Disallow: /u/

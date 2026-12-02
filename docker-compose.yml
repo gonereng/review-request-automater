@@ -1,0 +1,46 @@
+# Review Request Automator
+#
+#   cp .env.example .env        # fill in Appwrite, PUBLIC_APP_URL, Twilio/Resend, Stripe
+#   docker compose run --rm setup   # once: create the Appwrite tables (safe to re-run)
+#   docker compose up -d --build    # web app on http://localhost:3000 + sending worker
+#
+# Appwrite isn't part of this file: use Appwrite Cloud, or your own Appwrite installation
+# (see appwrite.io/docs/advanced/self-hosting). APPWRITE_ENDPOINT must be reachable from
+# inside these containers.
+
+name: review-requests
+
+x-app: &app
+  build: .
+  image: review-request-automator:latest
+  env_file: .env
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # Next.js web app: dashboard, login, webhook API, review/unsubscribe links, Stripe webhook.
+  app:
+    <<: *app
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  # Sends due review requests every SEND_INTERVAL_SECONDS (default 60). Replaces the scheduled
+  # Appwrite Function when self-hosting; running both is safe (they share a lock).
+  worker:
+    <<: *app
+    command: ["node", "scripts/worker.mjs"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 60s # let a run in progress finish
+
+  # One-off: creates/migrates the Appwrite database, tables and indexes.
+  #   docker compose run --rm setup
+  setup:
+    <<: *app
+    command: ["node", "scripts/setup-appwrite.mjs"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    profiles: ["setup"]

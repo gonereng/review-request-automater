@@ -11,7 +11,9 @@
     "test": "vitest run",
     "setup:appwrite": "tsx --env-file=.env.local scripts/setup-appwrite.ts",
     "send:due": "tsx --env-file=.env.local scripts/send-due.ts",
-    "build:functions": "node scripts/build-functions.mjs"
+    "build:functions": "node scripts/build-functions.mjs",
+    "build:scripts": "node scripts/build-scripts.mjs",
+    "worker": "tsx --env-file=.env.local scripts/worker.ts"
   },
   "dependencies": {
     "libphonenumber-js": "^1.13.17",

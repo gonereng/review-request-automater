@@ -43,3 +43,6 @@ next-env.d.ts
 
 # bundled Appwrite functions
 functions/*/dist/
+
+# bundled scripts for the Docker image
+dist-scripts/
