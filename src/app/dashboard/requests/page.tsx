@@ -3,6 +3,8 @@ import { Icon } from "../_components/icon";
 import { listRecentRequests } from "@/lib/appwrite/repo";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { SKIP_REASON_TEXT } from "@/lib/intake/present";
+import { canRemoveRequest } from "@/lib/intake/types";
+import { RemoveRequestButton } from "./remove-request-button";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,9 @@ export default async function RequestsPage() {
                 <th className="px-4 py-2">Status</th>
                 <th className="px-4 py-2">Send</th>
                 <th className="px-4 py-2">Source</th>
+                <th className="px-4 py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
@@ -94,6 +99,9 @@ export default async function RequestsPage() {
                     )}
                   </td>
                   <td className="px-4 py-2 text-neutral-500">{r.source}</td>
+                  <td className="px-4 py-2 text-right">
+                    {canRemoveRequest(r.status) && <RemoveRequestButton id={r.id} name={r.customerName} />}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -53,7 +53,8 @@ export interface SenderStore {
   countSentSince(businessId: string, since: Date): Promise<number>;
   optedOut(businessId: string, addresses: string[]): Promise<Set<string>>;
   addOptOut(businessId: string, channel: Channel, address: string, source: string): Promise<void>;
-  updateRequest(id: string, patch: RequestPatch): Promise<void>;
+  /** Returns false if the request no longer exists (removed by the owner). */
+  updateRequest(id: string, patch: RequestPatch): Promise<boolean>;
 }
 
 export interface SenderConfig {

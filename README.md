@@ -80,6 +80,8 @@ webhook API ─┘   (E.164 phone, dates)    (externalId)  (90 days)   (SMS need
 
 Skipped rows are kept on purpose so the dashboard can show why someone wasn't asked.
 
+**Removing a request:** on the Requests page, any request that hasn't gone out yet (scheduled, skipped, failed or cancelled) can be removed. Sent requests, and requests the sender is handing to Twilio or Resend at that moment, can't be removed. If a request is removed after the sender picked it up but before it was sent, the sender's claim step finds it gone and skips it. Removing also frees its `externalId`, so the same job can be added again.
+
 ## How sending works
 
 The `send-due` Appwrite Function runs every 5 minutes (`src/lib/sender/run.ts`):

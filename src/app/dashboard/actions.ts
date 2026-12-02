@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AppwriteIntakeRepo } from "@/lib/appwrite/repo";
+import { AppwriteIntakeRepo, removeUnsentRequest, type RemoveResult } from "@/lib/appwrite/repo";
 import { createApiKey, revokeApiKey } from "@/lib/auth/api-keys";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { parseCsv } from "@/lib/intake/csv";
@@ -70,4 +70,12 @@ export async function revokeApiKeyAction(form: FormData) {
   const { scope } = await getCurrentBusiness();
   await revokeApiKey(scope, String(form.get("keyId") ?? ""));
   revalidatePath("/dashboard/api");
+}
+
+/** Removes a request that hasn't been sent yet (only within the signed-in user's business). */
+export async function removeRequestAction(requestId: string): Promise<RemoveResult> {
+  const { scope } = await getCurrentBusiness();
+  const result = await removeUnsentRequest(scope, String(requestId));
+  revalidatePath("/dashboard", "layout");
+  return result;
 }

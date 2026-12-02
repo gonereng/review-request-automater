@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { AppwriteException, Query } from "node-appwrite";
-import { DuplicateKeyError, type IntakeRepo, type NewReviewRequest, type ReviewRequest } from "@/lib/intake/types";
+import { canRemoveRequest, DuplicateKeyError, type IntakeRepo, type NewReviewRequest, type ReviewRequest } from "@/lib/intake/types";
 import { rowToReviewRequest } from "./mappers";
-import type { BusinessScope } from "./scope";
+import { NotFoundError, type BusinessScope } from "./scope";
 import { TABLES } from "./server";
 
 /** Business data operations. All of them go through a BusinessScope — no raw table access here. */
@@ -94,4 +94,23 @@ export async function listRecentRequests(scope: BusinessScope, limit = 50): Prom
 /** Records the first click on a review link. */
 export async function recordClick(scope: BusinessScope, requestId: string) {
   await scope.update(TABLES.reviewRequests, requestId, { clickedAt: new Date().toISOString() });
+}
+
+export type RemoveResult = "removed" | "not_found" | "already_sent";
+
+/**
+ * Removes a request that hasn't been sent. The sender double-checks before sending (its claim
+ * step fails for a deleted row), so a removed request is never sent afterwards.
+ */
+export async function removeUnsentRequest(scope: BusinessScope, requestId: string): Promise<RemoveResult> {
+  const row = await scope.get(TABLES.reviewRequests, requestId);
+  if (!row) return "not_found";
+  if (!canRemoveRequest(rowToReviewRequest(row).status)) return "already_sent";
+  try {
+    await scope.delete(TABLES.reviewRequests, requestId);
+    return "removed";
+  } catch (err) {
+    if (err instanceof NotFoundError) return "not_found";
+    throw err;
+  }
 }

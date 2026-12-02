@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppwriteException, Query, type TablesDB } from "node-appwrite";
+import { removeUnsentRequest } from "./repo";
 import { BusinessScope, NotFoundError } from "./scope";
 import { TABLES } from "./server";
 
@@ -9,6 +10,9 @@ function fakeDb() {
     ["key_mine", { $id: "key_mine", businessId: "biz_A", name: "mine" }],
     ["key_theirs", { $id: "key_theirs", businessId: "biz_B", name: "theirs" }],
     ["biz_A", { $id: "biz_A", name: "A", ownerUserId: "user_A" }],
+    ["req_pending", { $id: "req_pending", businessId: "biz_A", status: "pending", completedAt: "2026-01-01T00:00:00Z" }],
+    ["req_sent", { $id: "req_sent", businessId: "biz_A", status: "sent", completedAt: "2026-01-01T00:00:00Z" }],
+    ["req_theirs", { $id: "req_theirs", businessId: "biz_B", status: "pending", completedAt: "2026-01-01T00:00:00Z" }],
   ]);
   const calls: { method: string; args: Record<string, unknown> }[] = [];
   const db = {
@@ -24,6 +28,11 @@ function fakeDb() {
     async createRow(args: { rowId: string; data: Record<string, unknown> }) {
       calls.push({ method: "createRow", args });
       return { $id: args.rowId, ...args.data };
+    },
+    async deleteRow(args: { rowId: string }) {
+      calls.push({ method: "deleteRow", args });
+      if (!rows.delete(args.rowId)) throw new AppwriteException("not found", 404);
+      return {};
     },
     async updateRow(args: { rowId: string; data: Record<string, unknown> }) {
       calls.push({ method: "updateRow", args });
@@ -74,5 +83,26 @@ describe("BusinessScope", () => {
 
   it("requires a business ID", () => {
     expect(() => new BusinessScope(fakeDb().db, "")).toThrow();
+  });
+});
+
+describe("removing requests", () => {
+  it("deletes only this business's rows", async () => {
+    const { db, rows } = fakeDb();
+    const scope = new BusinessScope(db, "biz_A");
+    await expect(scope.delete(TABLES.reviewRequests, "req_theirs")).rejects.toBeInstanceOf(NotFoundError);
+    expect(rows.has("req_theirs")).toBe(true);
+  });
+
+  it("removes unsent requests and refuses sent ones", async () => {
+    const { db, rows } = fakeDb();
+    const scope = new BusinessScope(db, "biz_A");
+    expect(await removeUnsentRequest(scope, "req_pending")).toBe("removed");
+    expect(rows.has("req_pending")).toBe(false);
+    expect(await removeUnsentRequest(scope, "req_sent")).toBe("already_sent");
+    expect(rows.has("req_sent")).toBe(true);
+    expect(await removeUnsentRequest(scope, "req_theirs")).toBe("not_found");
+    expect(rows.has("req_theirs")).toBe(true);
+    expect(await removeUnsentRequest(scope, "req_pending")).toBe("not_found");
   });
 });

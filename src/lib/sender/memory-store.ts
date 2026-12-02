@@ -48,8 +48,9 @@ export class MemorySenderStore implements SenderStore {
   }
   async updateRequest(id: string, patch: RequestPatch) {
     const r = this.requests.find((x) => x.id === id);
-    if (!r) throw new Error(`No request ${id}`);
+    if (!r) return false;
     Object.assign(r, patch);
     this.updatedAt.set(id, this.clock());
+    return true;
   }
 }

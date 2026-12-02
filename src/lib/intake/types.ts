@@ -22,6 +22,13 @@ export const SKIP_REASONS: SkipReason[] = [
   "plan_limit",
 ];
 
+/**
+ * Requests that haven't gone out can be removed. "sent" is history, and "sending" means the
+ * sender is handing it to Twilio/Resend right now.
+ */
+export const REMOVABLE_STATUSES: readonly RequestStatus[] = ["pending", "skipped", "failed", "cancelled"];
+export const canRemoveRequest = (status: RequestStatus) => REMOVABLE_STATUSES.includes(status);
+
 export interface Business extends BillingFields {
   id: string;
   name: string;

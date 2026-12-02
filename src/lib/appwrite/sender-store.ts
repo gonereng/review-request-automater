@@ -91,6 +91,12 @@ export class AppwriteSenderStore implements SenderStore {
     const data: Record<string, unknown> = { ...rest };
     if (sendAt !== undefined) data.sendAt = iso(sendAt);
     if (sentAt !== undefined) data.sentAt = iso(sentAt);
-    await this.db.updateRow({ databaseId: DB_ID, tableId: TABLES.reviewRequests, rowId: id, data });
+    try {
+      await this.db.updateRow({ databaseId: DB_ID, tableId: TABLES.reviewRequests, rowId: id, data });
+      return true;
+    } catch (err) {
+      if (err instanceof AppwriteException && err.code === 404) return false; // removed by the owner
+      throw err;
+    }
   }
 }

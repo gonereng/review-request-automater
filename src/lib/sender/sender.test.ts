@@ -148,6 +148,25 @@ describe("sendDueRequests", () => {
   });
 });
 
+describe("removed requests", () => {
+  it("never sends a request removed after the run picked it up", async () => {
+    const kept = req();
+    const removed = req();
+    const store = new MemorySenderStore([kept, removed], [business], () => now);
+    // Simulate the owner removing it right after listDue() returned it.
+    const listDue = store.listDue.bind(store);
+    store.listDue = async (...args) => {
+      const due = await listDue(...args);
+      store.requests = store.requests.filter((r) => r.id !== removed.id);
+      return due;
+    };
+    const sms = new LogProvider(() => {});
+    const summary = await sendDueRequests({ store, sms, email: null, config, now: () => now });
+    expect(sms.sent).toHaveLength(1);
+    expect(summary).toMatchObject({ sent: 1, skipped: 1 });
+  });
+});
+
 describe("plan limits", () => {
   it("skips everything when the subscription is inactive", async () => {
     const r = req();

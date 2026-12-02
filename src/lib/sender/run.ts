@@ -129,7 +129,8 @@ async function processOne(req: ReviewRequest, ctx: BusinessContext | null, deps:
 
   // Claim before calling the provider. If we crash after this, the row stays "sending" and is
   // later marked failed instead of being sent twice.
-  await store.updateRequest(req.id, { status: "sending", channel, attempts });
+  // Also the last check that the owner hasn't removed the request in the meantime.
+  if (!(await store.updateRequest(req.id, { status: "sending", channel, attempts }))) return "skipped";
 
   let result: SendOutcome;
   try {

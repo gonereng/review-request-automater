@@ -59,6 +59,17 @@ export class BusinessScope {
     return this.db.updateRow({ databaseId: DB_ID, tableId: table, rowId, data });
   }
 
+  /** Deletes a row of this business. Throws NotFoundError for missing or foreign rows. */
+  async delete(table: OwnedTable, rowId: string): Promise<void> {
+    if (!(await this.get(table, rowId))) throw new NotFoundError(`${table}/${rowId} not found`);
+    try {
+      await this.db.deleteRow({ databaseId: DB_ID, tableId: table, rowId });
+    } catch (err) {
+      if (err instanceof AppwriteException && err.code === 404) throw new NotFoundError(`${table}/${rowId} not found`);
+      throw err;
+    }
+  }
+
   async getBusiness(): Promise<Business | null> {
     try {
       return rowToBusiness(await this.db.getRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: this.businessId }));
