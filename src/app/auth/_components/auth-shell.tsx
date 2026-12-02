@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <main className="flex min-h-screen items-start justify-center bg-neutral-50 px-4 py-12 text-neutral-900 sm:items-center">
@@ -9,6 +11,11 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
         </div>
         <div className="space-y-5 rounded-md border border-line bg-surface p-6">{children}</div>
         {footer && <p className="text-center text-sm text-neutral-600">{footer}</p>}
+        <nav className="flex justify-center gap-4 text-xs text-neutral-500" aria-label="Legal">
+          <Link href="/privacy" className="hover:text-neutral-800">Privacy</Link>
+          <Link href="/terms" className="hover:text-neutral-800">Terms</Link>
+          <Link href="/imprint" className="hover:text-neutral-800">Imprint</Link>
+        </nav>
       </div>
     </main>
   );

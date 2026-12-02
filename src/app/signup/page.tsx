@@ -32,6 +32,17 @@ export default async function SignupPage() {
           <MagicLinkForm next="/onboarding" />
         </div>
       </details>
+      <p className="text-center text-xs text-neutral-500">
+        By creating an account you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-2 hover:text-neutral-800">
+          Terms of Use
+        </Link>{" "}
+        and confirm that you&apos;ve read our{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-neutral-800">
+          Privacy Policy
+        </Link>
+        . Review Requests is for businesses only.
+      </p>
     </AuthShell>
   );
 }

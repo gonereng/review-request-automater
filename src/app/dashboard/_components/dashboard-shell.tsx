@@ -128,7 +128,12 @@ export function DashboardShell({
 
         <main className="px-4 py-9 sm:px-5">{children}</main>
 
-        <footer className="px-5 pb-8 text-center text-neutral-500">© {new Date().getFullYear()} Review Request Automator</footer>
+        <footer className="flex flex-wrap justify-center gap-x-5 gap-y-1 px-5 pb-8 text-neutral-500">
+          <span>© {new Date().getFullYear()} Review Request Automator</span>
+          <Link href="/privacy" className="hover:text-neutral-800">Privacy</Link>
+          <Link href="/terms" className="hover:text-neutral-800">Terms</Link>
+          <Link href="/imprint" className="hover:text-neutral-800">Imprint</Link>
+        </footer>
       </div>
     </div>
   );

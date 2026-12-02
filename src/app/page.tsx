@@ -497,7 +497,14 @@ export default async function LandingPage() {
           </nav>
         </div>
         <div className="mx-auto max-w-6xl border-t border-white/[0.06] px-4 py-6 text-xs text-neutral-500 sm:px-6">
-          © {new Date().getFullYear()} Review Request Automator
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>© {new Date().getFullYear()} Review Request Automator</span>
+            <span className="flex gap-5">
+              <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-white">Terms of Use</Link>
+              <Link href="/imprint" className="hover:text-white">Imprint</Link>
+            </span>
+          </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary/10 to-transparent" aria-hidden />
       </footer>

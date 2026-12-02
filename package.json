@@ -14,7 +14,8 @@
     "build:functions": "node scripts/build-functions.mjs",
     "build:scripts": "node scripts/build-scripts.mjs",
     "worker": "tsx --env-file=.env.local scripts/worker.ts",
-    "gen:dark-palette": "node scripts/gen-dark-palette.mjs"
+    "gen:dark-palette": "node scripts/gen-dark-palette.mjs",
+    "legal:check": "tsx scripts/check-legal.ts"
   },
   "dependencies": {
     "libphonenumber-js": "^1.13.17",

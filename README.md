@@ -62,6 +62,14 @@ How it works:
 - **Surfaces:** cards and panels use the `surface` color (`bg-surface`), so `text-white` on orange buttons stays white. Custom tokens (`line`, `*-subtle`, chart colors) get dark values in `globals.css`.
 - **Exceptions:** the landing page is always dark and keeps the original scales (`.lp-root`). The email preview stays light, because it shows the real email.
 
+## Legal pages
+
+`/privacy` (Privacy Policy, GDPR plus US state privacy notes), `/terms` (Terms of Use: B2B only, German law, including the data processing terms for customers' contacts) and `/imprint` (Impressum, required for German websites). They're linked from the landing page, sign-up, login and dashboard footers.
+
+The operator's details live in `src/lib/legal/operator.ts`: company, address, contact, register, VAT ID, supervisory authority, hosting provider and Appwrite region. Values still in `[BRACKETS]` are highlighted on the pages. `npm run legal:check` lists them and fails until all are filled in, so run it before launch.
+
+The texts are a carefully written starting point, not legal advice. Have them reviewed by a lawyer before launch, especially the data processing terms, which customers may ask to receive as a separate signed document.
+
 ## How intake works
 
 All three sources feed one pipeline, `ingestEvent()` in `src/lib/intake/ingest.ts`:
