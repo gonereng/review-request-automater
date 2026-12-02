@@ -69,6 +69,21 @@ async function ensureCustomer(scope: BusinessScope, business: Business, email: s
   return customer.id;
 }
 
+/**
+ * Cancels the subscription right away (no further charges, no refund), e.g. when the account is
+ * deleted. Already-cancelled or unknown subscriptions are fine.
+ */
+export async function cancelSubscriptionNow(business: Business): Promise<void> {
+  if (!hasLiveSubscription(business)) return;
+  try {
+    await stripe().subscriptions.cancel(business.stripeSubscriptionId!);
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "resource_missing") return;
+    throw err;
+  }
+}
+
 export const hasLiveSubscription = (b: Business) => !!b.stripeSubscriptionId && !!b.subscriptionStatus && !ENDED.has(b.subscriptionStatus);
 
 /** Stripe Checkout for a new subscription. Existing subscribers change plans in the portal instead. */

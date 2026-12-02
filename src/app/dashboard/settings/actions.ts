@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { NewBusiness } from "@/lib/appwrite/mappers";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { z } from "zod";
 import { checkRateLimits } from "@/lib/auth/rate-limit";
-import { appUrl, requireUser } from "@/lib/auth/session";
+import { confirmsDeletion, deleteAccount } from "@/lib/account/delete";
+import { cancelSubscriptionNow } from "@/lib/billing/stripe";
+import { appUrl, deleteUserLogin, destroySession, requireUser } from "@/lib/auth/session";
 import { parseMessages, profileSchema, sendingSchema } from "@/lib/business/validation";
 import { normalizePhone } from "@/lib/intake/normalize";
 import { sendersFromEnv } from "@/lib/sender/from-env";
@@ -94,4 +97,32 @@ export async function sendTestAction(_prev: TestSendState, form: FormData): Prom
     email,
   });
   return result.ok ? { ok: true, message: result.message, at: Date.now() } : { error: result.error, at: Date.now() };
+}
+
+export type DeleteAccountState = { error?: string } | null;
+
+/**
+ * Danger zone: permanently deletes the signed-in owner's business, its data and their login.
+ * The owner confirms by typing the business name.
+ */
+export async function deleteAccountAction(_prev: DeleteAccountState, form: FormData): Promise<DeleteAccountState> {
+  const user = await requireUser();
+  const { business, scope } = await getCurrentBusiness();
+  if (!confirmsDeletion(str(form, "confirm"), business.name)) return { error: `Type “${business.name}” exactly to confirm.` };
+
+  try {
+    await deleteAccount({
+      scope,
+      business,
+      userId: user.$id,
+      cancelSubscription: cancelSubscriptionNow,
+      deleteUser: deleteUserLogin,
+      log: console.log,
+    });
+  } catch (err) {
+    console.error("Account deletion failed", err);
+    return { error: "Your account couldn't be deleted completely. Nothing was charged; please try again, or contact us if it keeps failing." };
+  }
+  await destroySession();
+  redirect("/account-deleted");
 }

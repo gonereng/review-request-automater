@@ -184,6 +184,13 @@ The counters live in the Appwrite table `rate_limits`, so every server instance 
 
 Webhook API keys can be listed and revoked on `/dashboard/api`.
 
+**Danger zone → Delete account** (end of Settings): the owner confirms by typing the business name. Deletion runs in an order that fails safe (`src/lib/account/delete.ts`):
+1. The Stripe subscription is cancelled immediately. If that fails, nothing is deleted.
+2. All review requests, API keys and opt-outs of the business are deleted. Scheduled requests are then never sent.
+3. The business is deleted, then the login (the Appwrite user, which ends all sessions).
+
+Every step can be repeated, so retrying after a partial failure finishes the job. Invoices stay in Stripe for the legal retention period.
+
 ## Billing
 
 | | Free trial | Starter | Pro |

@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { Account, AppwriteException, Client, type Models } from "node-appwrite";
+import { Account, AppwriteException, Client, Users, type Models } from "node-appwrite";
 
 import { SESSION_COOKIE } from "./constants";
 
@@ -67,6 +67,16 @@ export async function requireUser(): Promise<Models.User> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   return user;
+}
+
+/** Permanently deletes a user's login (and all their sessions). Already deleted is fine. */
+export async function deleteUserLogin(userId: string): Promise<void> {
+  const users = new Users(new Client().setEndpoint(env("APPWRITE_ENDPOINT")).setProject(env("APPWRITE_PROJECT_ID")).setKey(env("APPWRITE_API_KEY")));
+  try {
+    await users.delete({ userId });
+  } catch (err) {
+    if (!(err instanceof AppwriteException && err.code === 404)) throw err;
+  }
 }
 
 /** Ends the Appwrite session (best effort) and clears the cookie. */

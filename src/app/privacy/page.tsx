@@ -175,14 +175,17 @@ export default function PrivacyPage() {
 
       <H2 id="retention">11. How long we keep data</H2>
       <List>
-        <li>Account and business data: for as long as the account exists. After the account is deleted, we delete it within 30 days.</li>
+        <li>
+          Account and business data: for as long as the account exists. When you delete your account, it is removed from the Service immediately; any
+          remaining copies (for example in backups) are deleted within 30 days.
+        </li>
         <li>End-customer data and delivery information: for as long as the business&apos;s account exists, or until the business removes it.</li>
         <li>Opt-out lists: as long as needed to make sure opted-out people are not contacted again by that business.</li>
         <li>Billing records: as required by law (generally up to 10 years).</li>
         <li>Server logs: at most 30 days. Security counters: about one hour after their time window.</li>
       </List>
       <p>
-        You can ask us to delete your account at any time by emailing <Mail v={o.email} />.
+        You can delete your account at any time under Settings → Danger zone, or ask us to do it by emailing <Mail v={o.email} />.
       </p>
 
       <H2 id="rights">12. Your rights</H2>

@@ -3,6 +3,8 @@ import { appUrl, requireUser } from "@/lib/auth/session";
 import { countryOptions, timezoneOptions } from "@/lib/business/validation";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, DEFAULT_SMS_TEMPLATE } from "@/lib/sender/templates";
 import { ThemeSelect } from "@/app/_theme/theme-controls";
+import { hasLiveSubscription } from "@/lib/billing/stripe";
+import { DangerZone } from "./danger-zone";
 import { MessagesForm, ProfileForm, SendingForm } from "./settings-forms";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +67,16 @@ export default async function SettingsPage() {
       <Section id="appearance" title="Appearance" description="Saved in this browser. System follows your device's light or dark setting.">
         <ThemeSelect />
       </Section>
+
+      <section id="danger-zone" className="grid gap-4 border-t border-line pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <div>
+          <h2 className="font-medium text-red-700">Danger zone</h2>
+          <p className="mt-1 text-sm text-neutral-600">Irreversible actions for your account.</p>
+        </div>
+        <div className="rounded-lg border border-danger/40 bg-surface p-5">
+          <DangerZone businessName={b.name} hasSubscription={hasLiveSubscription(b)} />
+        </div>
+      </section>
     </div>
   );
 }

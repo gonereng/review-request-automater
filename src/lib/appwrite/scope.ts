@@ -70,6 +70,32 @@ export class BusinessScope {
     }
   }
 
+  /** Deletes every row of this business in a table (bulk, in batches). Returns how many were deleted. */
+  async deleteAll(table: OwnedTable): Promise<number> {
+    let deleted = 0;
+    for (let i = 0; i < 1000; i++) {
+      const res = await this.db.deleteRows({
+        databaseId: DB_ID,
+        tableId: table,
+        queries: [Query.equal("businessId", this.businessId), Query.limit(1000)],
+      });
+      // Appwrite reports the deleted rows and/or their count; take whichever is larger.
+      const n = Math.max(res.rows?.length ?? 0, res.total ?? 0);
+      deleted += n;
+      if (n === 0) return deleted;
+    }
+    throw new Error(`Could not delete all rows of ${table}`);
+  }
+
+  /** Deletes the business row itself. Missing is fine (already deleted). */
+  async deleteBusiness(): Promise<void> {
+    try {
+      await this.db.deleteRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: this.businessId });
+    } catch (err) {
+      if (!(err instanceof AppwriteException && err.code === 404)) throw err;
+    }
+  }
+
   async getBusiness(): Promise<Business | null> {
     try {
       return rowToBusiness(await this.db.getRow({ databaseId: DB_ID, tableId: TABLES.businesses, rowId: this.businessId }));
