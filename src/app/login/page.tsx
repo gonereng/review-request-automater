@@ -5,7 +5,7 @@ import { AuthShell, Divider, FormError } from "../auth/_components/auth-shell";
 import { GoogleButton } from "../auth/_components/google-button";
 import { LoginForms, SignupLink } from "../auth/_components/login-forms";
 
-export const metadata = { title: "Sign in · Review Requests" };
+export const metadata = { title: "Sign in · Review Requests", robots: { index: false } };
 
 const ERRORS: Record<string, string> = {
   oauth: "Google sign-in was cancelled or didn't work. Please try again.",

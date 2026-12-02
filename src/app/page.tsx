@@ -4,17 +4,20 @@ import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "@/app/dashboard/_components/icon";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PLANS, PLAN_IDS, TRIAL } from "@/lib/billing/plans";
+import { JsonLd, faqJsonLd, softwareJsonLd } from "@/lib/seo/site";
 import { Faq } from "./_landing/faq";
-import { Logo } from "./_landing/logo";
+import { LandingFooter } from "./_landing/footer";
 import { ChartMock, ChipsMock, DashboardMock, HubDiagram, MessagesMock, TimelineMock } from "./_landing/mockups";
 import { Reveal, SpotlightCard, WordReveal } from "./_landing/motion";
 import { Nav } from "./_landing/nav";
 import "./_landing/landing.css";
 
 export const metadata: Metadata = {
-  title: "Review Requests — more Google reviews on autopilot",
+  title: { absolute: "Get More Google Reviews Automatically | Review Requests" },
   description:
-    "Automatically text or email every customer 24 hours after the job with a one-tap link to your Google review page. Built for restaurants, dentists and contractors. From $19/month.",
+    "Automatic Google review requests by SMS and email: every customer gets a one-tap review link 24 hours after the job. Opt-outs, timing and duplicates handled. From $19/month, 14-day free trial.",
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", title: "Get more Google reviews automatically", description: "Every customer gets a text or email with a one-tap Google review link after the job." },
 };
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -198,6 +201,8 @@ export default async function LandingPage() {
       <noscript>
         <style>{`.lp-reveal{opacity:1!important;transform:none!important;filter:none!important}.lp-grow{transform:none!important}.lp-draw{stroke-dashoffset:0!important}`}</style>
       </noscript>
+      <JsonLd data={softwareJsonLd()} />
+      <JsonLd data={faqJsonLd(faqs)} />
       <Nav signedIn={signedIn} />
 
       <main>
@@ -478,37 +483,7 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative border-t border-white/10 bg-[#0a0908]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <Logo />
-          <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-neutral-400" aria-label="Footer">
-            <a href="#features" className="hover:text-white">Features</a>
-            <a href="#pricing" className="hover:text-white">Pricing</a>
-            <a href="#faq" className="hover:text-white">FAQ</a>
-            <Link href="/docs" className="hover:text-white">Docs</Link>
-            {signedIn ? (
-              <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
-            ) : (
-              <>
-                <Link href="/login" className="hover:text-white">Log in</Link>
-                <Link href="/signup" className="hover:text-white">Sign up</Link>
-              </>
-            )}
-          </nav>
-        </div>
-        <div className="mx-auto max-w-6xl border-t border-white/[0.06] px-4 py-6 text-xs text-neutral-500 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>© {new Date().getFullYear()} Review Request Automator</span>
-            <span className="flex gap-5">
-              <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-white">Terms of Use</Link>
-              <Link href="/imprint" className="hover:text-white">Imprint</Link>
-            </span>
-          </div>
-        </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary/10 to-transparent" aria-hidden />
-      </footer>
+      <LandingFooter signedIn={signedIn} />
     </div>
   );
 }

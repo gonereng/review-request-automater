@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth/session";
 import { billingBanner, getBillingStatus } from "@/lib/billing/status";
 import { DashboardShell } from "./_components/dashboard-shell";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const current = await findCurrentBusiness();

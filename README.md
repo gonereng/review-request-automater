@@ -70,6 +70,15 @@ The operator's details live in `src/lib/legal/operator.ts`: company, address, co
 
 The texts are a carefully written starting point, not legal advice. Have them reviewed by a lawyer before launch, especially the data processing terms, which customers may ask to receive as a separate signed document.
 
+## SEO and the free review link tool
+
+Keyword and competitor research is in [docs/seo-research.md](docs/seo-research.md).
+
+- **Technical SEO**: titles, descriptions and canonical URLs per page; Open Graph/Twitter previews with generated share images (`opengraph-image.tsx`); `/sitemap.xml` and `/robots.txt` (`src/app/sitemap.ts`, `robots.ts`); JSON-LD for the product, FAQs and breadcrumbs (`src/lib/seo/site.tsx`). Private pages (dashboard, login, onboarding) are `noindex`. All absolute URLs come from `PUBLIC_APP_URL`; with Docker it's also passed as a build argument, because docs and legal pages are pre-rendered at build time.
+- **Free Google review link & QR code generator** at `/tools/google-review-link`: turns a Place ID or a `g.page/r/…` link into the review link, with a QR code (PNG/SVG, generated in the browser) and a ready-to-send text. Its CTA hands the link to onboarding, so new sign-ups don't have to look it up again.
+- **Search by business name** (optional): set `GOOGLE_PLACES_API_KEY` to a Google Cloud key restricted to *Places API (New)*. Each search is one Text Search call, billed by Google; `/api/tools/places` limits searches to 10 per 10 minutes and 40 per day per IP, and `GOOGLE_PLACES_DAILY_LIMIT` (default 500) per day overall. Without a key the tab is hidden and the tool works with Place IDs and links.
+- After deploying, add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://YOUR-DOMAIN/sitemap.xml`.
+
 ## How intake works
 
 All three sources feed one pipeline, `ingestEvent()` in `src/lib/intake/ingest.ts`:

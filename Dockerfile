@@ -21,6 +21,9 @@ RUN --mount=type=cache,target=/root/.npm \
 FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# Canonical URLs on pages that are pre-rendered at build time (docs, legal) use the public URL.
+ARG PUBLIC_APP_URL
+ENV PUBLIC_APP_URL=${PUBLIC_APP_URL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # next/font downloads the Poppins font from Google Fonts here, so the build needs internet access.

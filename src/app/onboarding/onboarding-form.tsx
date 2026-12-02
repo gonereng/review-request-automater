@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { FormError, inputClass, primaryButton } from "../auth/_components/auth-shell";
+import { PREFILL_KEY } from "@/lib/tools/review-link";
 import { createBusinessAction, type OnboardingState } from "./actions";
 
 export function OnboardingForm({
@@ -15,6 +16,17 @@ export function OnboardingForm({
 }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createBusinessAction, null);
   const [timezone, setTimezone] = useState("America/New_York");
+  const [reviewUrl, setReviewUrl] = useState("");
+
+  // A link made with the free review link tool before signing up.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(PREFILL_KEY);
+      if (saved?.startsWith("https://")) setReviewUrl((current) => current || saved);
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
 
   // The browser knows the user's time zone; the server doesn't.
   useEffect(() => {
@@ -33,7 +45,15 @@ export function OnboardingForm({
 
       <label className="block space-y-1">
         <span className="text-sm font-medium">Google review link</span>
-        <input name="googleReviewUrl" type="url" required placeholder="https://g.page/r/…/review" className={inputClass} />
+        <input
+          name="googleReviewUrl"
+          type="url"
+          required
+          value={reviewUrl}
+          onChange={(e) => setReviewUrl(e.target.value)}
+          placeholder="https://g.page/r/…/review"
+          className={inputClass}
+        />
       </label>
       <details className="-mt-2 text-xs text-neutral-600">
         <summary className="cursor-pointer">Where do I find this?</summary>
@@ -42,6 +62,13 @@ export function OnboardingForm({
           <li>In your Business Profile, choose “Ask for reviews” (or “Read reviews” → “Get more reviews”).</li>
           <li>Copy the link and paste it here.</li>
         </ol>
+        <p className="mt-2">
+          Or use our{" "}
+          <a href="/tools/google-review-link" target="_blank" className="text-primary underline underline-offset-2">
+            free review link generator
+          </a>
+          .
+        </p>
       </details>
 
       <div className="grid gap-4 sm:grid-cols-2">

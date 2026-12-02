@@ -6,7 +6,7 @@ import { countryOptions, timezoneOptions } from "@/lib/business/validation";
 import { AuthShell } from "../auth/_components/auth-shell";
 import { OnboardingForm } from "./onboarding-form";
 
-export const metadata = { title: "Set up your business · Review Requests" };
+export const metadata = { title: "Set up your business · Review Requests", robots: { index: false } };
 
 export default async function OnboardingPage() {
   const user = await requireUser();

@@ -11,7 +11,11 @@
 name: review-requests
 
 x-app: &app
-  build: .
+  build:
+    context: .
+    args:
+      # Read from .env by compose; pre-rendered pages need it at build time.
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
   image: review-request-automator:latest
   env_file: .env
   restart: unless-stopped

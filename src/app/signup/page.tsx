@@ -6,7 +6,11 @@ import { GoogleButton } from "../auth/_components/google-button";
 import { MagicLinkForm } from "../auth/_components/login-forms";
 import { SignupForm } from "../auth/_components/signup-form";
 
-export const metadata = { title: "Create account · Review Requests" };
+export const metadata = {
+  title: "Create your account · Review Requests",
+  description: "Start your free trial: automatic Google review requests by SMS and email. No credit card needed.",
+  alternates: { canonical: "/signup" },
+};
 
 export default async function SignupPage() {
   if (await getCurrentUser()) redirect("/dashboard");
