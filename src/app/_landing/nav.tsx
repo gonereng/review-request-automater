@@ -12,8 +12,8 @@ const links = [
   { href: "#faq", label: "FAQ" },
 ];
 
-/** Sticky header: transparent over the hero, frosted once you scroll. */
-export function Nav() {
+/** Sticky header: transparent over the hero, frosted once you scroll. Signed-in visitors get a dashboard link instead of log in / sign up. */
+export function Nav({ signedIn = false }: { signedIn?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -40,12 +40,20 @@ export function Nav() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-neutral-300 transition-colors hover:text-white">
-            Log in
-          </Link>
-          <Link href="/signup" className="lp-glow rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover">
-            Start free trial
-          </Link>
+          {signedIn ? (
+            <Link href="/dashboard" className="lp-glow inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover">
+              Go to dashboard <Icon name="arrowRight" />
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-neutral-300 transition-colors hover:text-white">
+                Log in
+              </Link>
+              <Link href="/signup" className="lp-glow rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover">
+                Start free trial
+              </Link>
+            </>
+          )}
         </div>
         <button
           className="grid size-10 place-items-center rounded-lg text-neutral-200 md:hidden"
@@ -63,14 +71,20 @@ export function Nav() {
               {l.label}
             </a>
           ))}
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Link href="/login" className="rounded-lg border border-white/15 px-4 py-2.5 text-center text-sm text-white">
-              Log in
+          {signedIn ? (
+            <Link href="/dashboard" className="mt-3 block rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-white">
+              Go to dashboard
             </Link>
-            <Link href="/signup" className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-white">
-              Start free trial
-            </Link>
-          </div>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Link href="/login" className="rounded-lg border border-white/15 px-4 py-2.5 text-center text-sm text-white">
+                Log in
+              </Link>
+              <Link href="/signup" className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-white">
+                Start free trial
+              </Link>
+            </div>
+          )}
         </nav>
       )}
     </header>

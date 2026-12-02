@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "@/app/dashboard/_components/icon";
+import { getCurrentUser } from "@/lib/auth/session";
 import { PLANS, PLAN_IDS, TRIAL } from "@/lib/billing/plans";
 import { Faq } from "./_landing/faq";
 import { Logo } from "./_landing/logo";
@@ -177,14 +178,27 @@ const faqs = [
 
 /* ---------- Page ---------- */
 
-export default function LandingPage() {
+/** Signed in? Visitors without a session cookie skip the Appwrite check entirely; if Appwrite is
+ *  unreachable we show the logged-out page rather than an error. */
+async function isSignedIn(): Promise<boolean> {
+  try {
+    return !!(await getCurrentUser());
+  } catch {
+    return false;
+  }
+}
+
+export default async function LandingPage() {
+  const signedIn = await isSignedIn();
+  const cta = signedIn ? { href: "/dashboard", label: "Go to dashboard" } : { href: "/signup", label: "Start free trial" };
+
   return (
     <div className="lp-root min-h-screen overflow-x-clip bg-[#0a0908] text-neutral-200 [color-scheme:dark] selection:bg-primary/40">
       {/* Without JavaScript, show everything instead of waiting for scroll reveals. */}
       <noscript>
         <style>{`.lp-reveal{opacity:1!important;transform:none!important;filter:none!important}.lp-grow{transform:none!important}.lp-draw{stroke-dashoffset:0!important}`}</style>
       </noscript>
-      <Nav />
+      <Nav signedIn={signedIn} />
 
       <main>
         {/* Hero */}
@@ -212,14 +226,16 @@ export default function LandingPage() {
               We text or email your customers 24 hours after every job with a one-tap link to your Google review page, then show you who clicked.
             </p>
             <div className="lp-rise mt-9 flex flex-wrap justify-center gap-3" style={d(360)}>
-              <PrimaryButton href="/signup">
-                Start free trial <Icon name="arrowRight" />
+              <PrimaryButton href={cta.href}>
+                {cta.label} <Icon name="arrowRight" />
               </PrimaryButton>
               <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
             </div>
-            <p className="lp-rise mt-5 text-xs text-neutral-500" style={d(480)}>
-              {TRIAL.days}-day free trial · No credit card · Set up in 5 minutes
-            </p>
+            {!signedIn && (
+              <p className="lp-rise mt-5 text-xs text-neutral-500" style={d(480)}>
+                {TRIAL.days}-day free trial · No credit card · Set up in 5 minutes
+              </p>
+            )}
           </div>
 
           <div className="lp-rise relative mt-16" style={d(600)}>
@@ -368,7 +384,8 @@ export default function LandingPage() {
                   price: "$0",
                   per: `for ${TRIAL.days} days`,
                   features: [`${TRIAL.requests} review requests`, "SMS and email", "All intake options", "No credit card needed"],
-                  cta: "Start free trial",
+                  cta: signedIn ? "Go to dashboard" : "Start free trial",
+                  href: signedIn ? "/dashboard" : "/signup",
                   popular: false,
                 },
                 ...PLAN_IDS.map((id) => ({
@@ -377,6 +394,8 @@ export default function LandingPage() {
                   per: "/ month",
                   features: PLANS[id].features,
                   cta: `Choose ${PLANS[id].name}`,
+                  // Signed-in owners pick or change plans on the billing page.
+                  href: signedIn ? "/dashboard/billing" : "/signup",
                   popular: id === "pro",
                 })),
               ].map((plan, i) => (
@@ -393,7 +412,7 @@ export default function LandingPage() {
                       <span className="text-sm text-neutral-400">{plan.per}</span>
                     </div>
                     <Link
-                      href="/signup"
+                      href={plan.href}
                       className={`mt-7 rounded-xl px-4 py-3 text-center text-sm font-medium transition ${
                         plan.popular ? "lp-glow bg-primary text-white hover:bg-primary-hover" : "border border-white/15 bg-white/[0.05] text-white hover:bg-white/[0.1]"
                       }`}
@@ -442,8 +461,8 @@ export default function LandingPage() {
                 Set up in minutes, send your first request today, and watch the stars add up.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <PrimaryButton href="/signup">
-                  Start free trial <Icon name="arrowRight" />
+                <PrimaryButton href={cta.href}>
+                  {cta.label} <Icon name="arrowRight" />
                 </PrimaryButton>
                 <SecondaryButton href="#pricing">View pricing</SecondaryButton>
               </div>
@@ -467,8 +486,14 @@ export default function LandingPage() {
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#pricing" className="hover:text-white">Pricing</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
-            <Link href="/login" className="hover:text-white">Log in</Link>
-            <Link href="/signup" className="hover:text-white">Sign up</Link>
+            {signedIn ? (
+              <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
+            ) : (
+              <>
+                <Link href="/login" className="hover:text-white">Log in</Link>
+                <Link href="/signup" className="hover:text-white">Sign up</Link>
+              </>
+            )}
           </nav>
         </div>
         <div className="mx-auto max-w-6xl border-t border-white/[0.06] px-4 py-6 text-xs text-neutral-500 sm:px-6">
