@@ -6,14 +6,14 @@ import { useEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { Icon, type IconName } from "./icon";
 
-const sections: { title: string; items: { href: string; label: string; icon: IconName }[] }[] = [
+/** `also`: other pages that belong to this menu entry, so it stays highlighted there. */
+const sections: { title: string; items: { href: string; label: string; icon: IconName; also?: string[] }[] }[] = [
   {
     title: "Main",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: "home" },
-      { href: "/dashboard/requests", label: "Requests", icon: "list" },
-      { href: "/dashboard/new", label: "Add customer", icon: "plus" },
-      { href: "/dashboard/import", label: "Import CSV", icon: "upload" },
+      // Add customer and Import CSV are buttons on the Requests page.
+      { href: "/dashboard/requests", label: "Requests", icon: "list", also: ["/dashboard/new", "/dashboard/import"] },
     ],
   },
   {
@@ -28,8 +28,9 @@ const sections: { title: string; items: { href: string; label: string; icon: Ico
 
 const navItem = "mx-3 my-px flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors";
 
-function isActive(pathname: string, href: string) {
-  return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, href: string, also: string[] = []) {
+  if (href === "/dashboard") return pathname === href;
+  return [href, ...also].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 }
 
 export function DashboardShell({
@@ -84,7 +85,7 @@ export function DashboardShell({
             <div key={s.title} className="mb-4">
               <div className="px-6 pt-2 pb-2 text-xs text-neutral-900">{s.title}</div>
               {s.items.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = isActive(pathname, item.href, item.also);
                 return (
                   <Link
                     key={item.href}

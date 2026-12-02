@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "../_components/icon";
 import { listRecentRequests } from "@/lib/appwrite/repo";
 import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { SKIP_REASON_TEXT } from "@/lib/intake/present";
@@ -29,9 +30,22 @@ export default async function RequestsPage() {
             {business.timezone}).
           </p>
         </div>
-        <Link href="/dashboard/new" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover">
-          Add customer
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/dashboard/import"
+            className="inline-flex items-center gap-2 rounded-md border border-primary bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+          >
+            <Icon name="upload" />
+            Import CSV
+          </Link>
+          <Link
+            href="/dashboard/new"
+            className="inline-flex items-center gap-2 rounded-md border border-primary bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"
+          >
+            <Icon name="plus" />
+            Add customer
+          </Link>
+        </div>
       </div>
 
       {requests.length === 0 ? (
