@@ -227,6 +227,10 @@ Browsers never talk to Appwrite: the tables are created with no permissions, so 
 
 Database-level isolation (Appwrite Teams with row security, and dashboard reads running with the user's session) is the next step, best done together with staff accounts.
 
+## n8n community node
+
+`integrations/n8n-nodes-review-requests` is an n8n community node ("Review Requests" → *Report completed service*) that calls the webhook API. It has its own README, dependencies and build (`npm install && npm run build` inside that folder). It's built with n8n's official `@n8n/node-cli`, passes its strict community-node lint, and was tested end to end in n8n 2.50. `GET /api/v1/me` exists so the node's credential can check an API key.
+
 ## Webhook API
 
 ```bash

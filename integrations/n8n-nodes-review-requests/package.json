@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-review-requests",
+  "version": "0.1.0",
+  "description": "n8n node for Review Requests: report completed services so customers automatically get a Google review request by SMS or email.",
+  "license": "MIT",
+  "homepage": "https://github.com/gonereng/review-request-automater/tree/main/integrations/n8n-nodes-review-requests#readme",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "google reviews",
+    "review requests",
+    "reputation"
+  ],
+  "author": {
+    "name": "Review Requests",
+    "email": "replace-before-publishing@example.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gonereng/review-request-automater.git",
+    "directory": "integrations/n8n-nodes-review-requests"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/ReviewRequestsApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/ReviewRequests/ReviewRequests.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.1",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

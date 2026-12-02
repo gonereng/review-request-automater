@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-review-requests.reviewRequests",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Communication"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/gonereng/review-request-automater/tree/main/integrations/n8n-nodes-review-requests#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/gonereng/review-request-automater/tree/main/integrations/n8n-nodes-review-requests#readme"
+			}
+		]
+	}
+}

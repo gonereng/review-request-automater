@@ -48,6 +48,7 @@ const SYSTEM_IMPORT_ALLOWED: Record<string, string> = {
   "src/lib/unsubscribe.ts": "public unsubscribe link → its request",
   "src/app/r/[token]/route.ts": "public review link → its request",
   "src/app/api/v1/events/route.ts": "API key → its business",
+  "src/app/api/v1/me/route.ts": "API key → its business (key check for integrations)",
   "src/app/onboarding/actions.ts": "creates the user's business",
 };
 
@@ -58,6 +59,7 @@ const NEW_SCOPE_ALLOWED: Record<string, string> = {
   "src/lib/unsubscribe.ts": "business of the token's request",
   "src/app/r/[token]/route.ts": "business of the token's request",
   "src/app/api/v1/events/route.ts": "business of the API key",
+  "src/app/api/v1/me/route.ts": "business of the API key",
 };
 
 /**
