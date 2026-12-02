@@ -41,6 +41,17 @@ Things to know:
 - **`PUBLIC_APP_URL` must be the address customers can open.** Review links in SMS and email point there, so not `localhost` in production. Put a reverse proxy with HTTPS (Caddy, Traefik, nginx) in front of port 3000.
 - Locally without Docker: `npm run worker` runs the same worker against `.env.local`.
 
+## Landing page
+
+`/` is the marketing page (`src/app/page.tsx`, components in `src/app/_landing/`). It's dark with the app's orange accent and Poppins font, and the pricing cards read from `src/lib/billing/plans.ts`, so they always match the real plans. The motion is CSS plus small client components, with no animation library:
+
+- **Load:** the hero fades, un-blurs and rises in, staggered.
+- **Scroll:** sections reveal on scroll (fade, blur and slide up), the quote un-blurs word by word as you scroll, and the chart bars grow and its line draws in when they come into view.
+- **Always moving:** the business-type and feature strips scroll in a loop (paused on hover), light beams slowly pulse, and data flows along the "Connect your way" lines.
+- **Mouse:** a glow follows the pointer on cards.
+
+All motion turns off for visitors who prefer reduced motion, and the content stays visible without JavaScript.
+
 ## How intake works
 
 All three sources feed one pipeline, `ingestEvent()` in `src/lib/intake/ingest.ts`:
