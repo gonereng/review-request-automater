@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ID, OAuthProvider } from "node-appwrite";
 import { z } from "zod";
 import { authErrorMessage, safeNext } from "@/lib/auth/helpers";
+import { explainOAuthStartFailure } from "@/lib/auth/oauth-diagnostics";
 import { checkRateLimits } from "@/lib/auth/rate-limit";
 import { adminAccount, appUrl, clientIp, destroySession, setSessionCookie } from "@/lib/auth/session";
 
@@ -76,11 +77,24 @@ export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<A
 }
 
 export async function signInWithGoogle(form: FormData) {
-  const url = await (await adminAccount()).createOAuth2Token({
-    provider: OAuthProvider.Google,
-    success: callbackUrl(safeNext(form.get("next"))),
-    failure: `${appUrl()}/login?error=oauth`,
-  });
+  const success = callbackUrl(safeNext(form.get("next")));
+  const failure = `${appUrl()}/login?error=oauth`;
+  let url: string;
+  try {
+    url = await (await adminAccount()).createOAuth2Token({ provider: OAuthProvider.Google, success, failure });
+  } catch (err) {
+    // Usually a setup problem (redirect hostname not allowed, provider disabled). Log the real reason.
+    const details = await explainOAuthStartFailure({
+      endpoint: process.env.APPWRITE_ENDPOINT ?? "",
+      projectId: process.env.APPWRITE_PROJECT_ID ?? "",
+      apiKey: process.env.APPWRITE_API_KEY ?? "",
+      provider: OAuthProvider.Google,
+      success,
+      failure,
+    });
+    console.error(`Google sign-in could not start (${(err as Error).message}). ${details}`);
+    redirect("/login?error=oauth_setup");
+  }
   redirect(url);
 }
 

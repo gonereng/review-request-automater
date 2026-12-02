@@ -138,6 +138,8 @@ npm run dev                  # http://localhost:3000 → sign up → onboarding 
 3. **Auth → Settings → Google:** enable it and paste a Client ID and Secret from Google Cloud Console (APIs & Services → Credentials → OAuth client ID, type "Web application"). Add the redirect URI that Appwrite shows there to the Google client's *Authorized redirect URIs*.
 4. **API key scopes:** besides the database scopes, add `sessions.write`, `users.read` and `users.write`.
 
+**Google sign-in fails with "Invalid redirect"?** Appwrite refused to start the sign-in, almost always because the hostname of `PUBLIC_APP_URL` isn't registered as a Web platform (Overview → Platforms). It has to match exactly: `localhost` is not `127.0.0.1`, and a deployed domain or IP needs its own platform. The server log line "Google sign-in could not start" shows Appwrite's actual message and the fix. Users see a friendly error on the login page.
+
 ## How login works
 
 All three methods end in an Appwrite session whose secret is kept in an httpOnly cookie (`rra_session`). The browser never talks to Appwrite directly.

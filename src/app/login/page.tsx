@@ -9,6 +9,7 @@ export const metadata = { title: "Sign in · Review Requests" };
 
 const ERRORS: Record<string, string> = {
   oauth: "Google sign-in was cancelled or didn't work. Please try again.",
+  oauth_setup: "Google sign-in isn't available right now. Please use your email instead.",
   link: "That sign-in link is invalid or has expired. Request a new one below.",
 };
 
