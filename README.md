@@ -148,6 +148,22 @@ npm run dev                  # http://localhost:3000 → sign up → onboarding 
 
 **Google sign-in fails with "Invalid redirect"?** Appwrite refused to start the sign-in, almost always because the hostname of `PUBLIC_APP_URL` isn't registered as a Web platform (Overview → Platforms). It has to match exactly: `localhost` is not `127.0.0.1`, and a deployed domain or IP needs its own platform. The server log line "Google sign-in could not start" shows Appwrite's actual message and the fix. Users see a friendly error on the login page.
 
+### Custom domain for Google sign-in
+
+By default, Google's sign-in screen says "to continue to **appwrite.io**". The sign-in runs through Appwrite, so Google redirects back to Appwrite's address, and Google names that address. Google won't show your app's name instead, because you can't prove that you own `appwrite.io`. To make the screen say "Review Requests", move Appwrite onto a subdomain of your own:
+
+1. **Custom domain in Appwrite:** in your project, open **Settings → Custom domains** and add e.g. `auth.yourdomain.com`. Create the CNAME record Appwrite shows at your DNS provider, then wait until the domain is verified and has an SSL certificate. Custom domains may depend on your Appwrite plan.
+2. **Point the app at it:** set `APPWRITE_ENDPOINT=https://auth.yourdomain.com/v1` in `.env` and in your hosting environment, then restart. No code changes are needed. The `send-due` Appwrite Function gets its endpoint from Appwrite automatically. If you use the Docker `worker` instead, it reads the same `.env`.
+3. **New redirect URI in Google:** open **Auth → Settings → Google** in Appwrite. It now shows a redirect URI on your domain (`https://auth.yourdomain.com/v1/account/sessions/oauth2/callback/google/<project-id>`). Add it in Google Cloud under **Credentials → your OAuth client → Authorized redirect URIs**. Keep the old `appwrite.io` URI until you've tested the new one, then remove it.
+4. **Branding in Google Cloud** (**Google Auth Platform → Branding**, formerly "OAuth consent screen"):
+   - App name **Review Requests**, logo and support email
+   - Application home page: `https://yourdomain.com`
+   - Privacy policy: `https://yourdomain.com/privacy`
+   - Terms of service: `https://yourdomain.com/terms`
+   - Authorized domain: `yourdomain.com`. Prove you own it in Google Search Console if Google asks.
+5. **Publish and verify:** under **Audience**, set the publishing status to **In production** (in "Testing" only listed test users can sign in). Then submit the branding for verification. The app only uses the basic scopes (name and email), so this is usually a short review without a security assessment. Until it's approved, Google shows your domain instead of the app name.
+6. **Test:** sign out, then use **Continue with Google**. The screen should say "to continue to Review Requests" (or your domain while verification is pending). If it fails with "Invalid redirect", check that the app's hostname is still registered under **Overview → Platforms** (see above).
+
 ## How login works
 
 All three methods end in an Appwrite session whose secret is kept in an httpOnly cookie (`rra_session`). The browser never talks to Appwrite directly.
