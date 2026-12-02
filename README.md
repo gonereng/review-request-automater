@@ -188,6 +188,7 @@ Plans and limits are configured in `src/lib/billing/plans.ts`, and prices in Str
 - **Sync:** `/api/stripe/webhook` verifies Stripe's signature and, for checkout and subscription events, re-reads the subscription from Stripe and stores plan, status, period end and cancellation on the business. Duplicate or out-of-order events are harmless.
 - **Limits:** the sender checks `getEntitlement()` before each send. Requests over the limit, or for businesses whose trial or subscription ended, are marked *skipped* with a reason rather than sent late. Monthly usage counts requests sent since the 1st in the business's time zone. Failed payments (`past_due`) keep sending while Stripe retries.
 - **Banner:** the dashboard shows one when the trial is ending, 80% of the limit is used, a payment failed, or sending is paused.
+- **Trial bar:** during the free trial, the dashboard overview shows the end date ("Free trial until …"), the days left and the trial requests used, with a link to choose a plan. It turns amber in the last 3 days or past 80% of the requests. The trial starts when onboarding is finished.
 
 ### Stripe setup
 

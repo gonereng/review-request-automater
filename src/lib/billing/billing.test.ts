@@ -92,3 +92,31 @@ describe("billingBanner", () => {
     expect(billingBanner(status("unlimited", 999, null), now, fmt)).toBeNull();
   });
 });
+
+describe("trialSummary", () => {
+  const trialStatus = (endsAt: string, used: number) =>
+    ({
+      entitlement: { kind: "trial", canSend: true, plan: null, limit: 50, usageSince: daysAgo(5), trialEndsAt: new Date(endsAt) },
+      used,
+      limit: 50,
+    }) as never;
+
+  it("gives the end date and whole days left", async () => {
+    const { trialSummary } = await import("./status");
+    expect(trialSummary(trialStatus("2026-06-29T16:00:00Z", 12), now)).toEqual({
+      endsAt: new Date("2026-06-29T16:00:00Z"),
+      daysLeft: 9,
+      used: 12,
+      limit: 50,
+      endingSoon: false,
+    });
+    expect(trialSummary(trialStatus("2026-06-20T20:00:00Z", 0), now)).toMatchObject({ daysLeft: 1, endingSoon: true });
+    expect(trialSummary(trialStatus("2026-06-29T16:00:00Z", 41), now)?.endingSoon).toBe(true);
+  });
+
+  it("is null outside the trial", async () => {
+    const { trialSummary } = await import("./status");
+    const active = { entitlement: { kind: "active", canSend: true, plan: "pro", limit: 600, usageSince: now, trialEndsAt: null }, used: 3, limit: 600 } as never;
+    expect(trialSummary(active, now)).toBeNull();
+  });
+});

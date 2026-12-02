@@ -16,6 +16,24 @@ export async function getBillingStatus(scope: BusinessScope, business: Business,
   return { entitlement, used, limit: Number.isFinite(entitlement.limit) ? entitlement.limit : null };
 }
 
+export interface TrialSummary {
+  endsAt: Date;
+  /** Whole days left, rounded up; 0 on the last day. */
+  daysLeft: number;
+  used: number;
+  limit: number;
+  /** Last 3 days, or 80% of the trial requests used. */
+  endingSoon: boolean;
+}
+
+/** Trial facts for the dashboard (null when the business isn't in its trial). Pure, for testing. */
+export function trialSummary(s: BillingStatus, now: Date): TrialSummary | null {
+  const e = s.entitlement;
+  if (e.kind !== "trial" || !e.trialEndsAt || s.limit == null) return null;
+  const daysLeft = Math.max(0, Math.ceil((e.trialEndsAt.getTime() - now.getTime()) / 86_400_000));
+  return { endsAt: e.trialEndsAt, daysLeft, used: s.used, limit: s.limit, endingSoon: daysLeft <= 3 || s.used >= s.limit * 0.8 };
+}
+
 export type Banner = { tone: "warn" | "danger"; text: string; cta: string } | null;
 
 /** The one message (if any) shown above every dashboard page. Pure, for testing. */
@@ -31,10 +49,12 @@ export function billingBanner(s: BillingStatus, now: Date, fmtDate: (d: Date) =>
     case "past_due":
       return { tone: "danger", text: "Your last payment failed. Update your card to keep sending review requests.", cta: "Update payment" };
     case "trial": {
-      const daysLeft = Math.max(0, Math.ceil((e.trialEndsAt!.getTime() - now.getTime()) / 86_400_000));
+      const t = trialSummary(s, now);
+      if (!t) return null;
+      const daysLeft = t.daysLeft;
       if (limit != null && used >= limit)
         return { tone: "danger", text: `You've used all ${limit} free trial requests. New requests are skipped until you choose a plan.`, cta: "Choose a plan" };
-      if (daysLeft <= 3 || (limit != null && used >= limit * 0.8))
+      if (t.endingSoon)
         return {
           tone: "warn",
           text: `Free trial: ${daysLeft} day${daysLeft === 1 ? "" : "s"} left, ${used} of ${limit} requests used.`,

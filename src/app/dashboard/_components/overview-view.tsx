@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { TrialSummary } from "@/lib/billing/status";
 import type { Business, RequestStatus, ReviewRequest } from "@/lib/intake/types";
 import { SKIP_REASON_TEXT } from "@/lib/intake/present";
 import { PERIODS, type BreakdownRow, type DashboardStats } from "@/lib/stats/compute";
@@ -8,6 +9,7 @@ import { ClickRing } from "./click-ring";
 import { Icon } from "./icon";
 import { PeriodSelect } from "./period-select";
 import { Badge, Chip, ListRow, MetricCard, Panel, StatCard, type Tone } from "./stats-ui";
+import { TrialBar } from "./trial-bar";
 
 function duration(minutes: number | null) {
   if (minutes == null) return "—";
@@ -68,11 +70,14 @@ export function OverviewView({
   stats,
   recent,
   truncated,
+  trial = null,
 }: {
   business: Pick<Business, "name" | "timezone">;
   stats: DashboardStats;
   recent: ReviewRequest[];
   truncated: boolean;
+  /** Shown while the business is in its free trial. */
+  trial?: TrialSummary | null;
 }) {
   const { current: c, previous: p, range } = stats;
   const period = `${range.days} days`;
@@ -92,6 +97,8 @@ export function OverviewView({
         </div>
         <PeriodSelect value={range.days} options={PERIODS} />
       </div>
+
+      {trial && <TrialBar trial={trial} timezone={business.timezone} />}
 
       {truncated && (
         <p className="rounded-md border border-warning/30 bg-warning-subtle/70 px-4 py-2.5 text-amber-900">
