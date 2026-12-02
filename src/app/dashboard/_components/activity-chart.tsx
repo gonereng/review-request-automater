@@ -111,7 +111,7 @@ export function ActivityChart({ series, bucket }: { series: SeriesPoint[]; bucke
 
         {p && active != null && (
           <div
-            className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-md border border-black/10 bg-white px-3 py-2 text-sm shadow-sm"
+            className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-md border border-black/10 bg-surface px-3 py-2 text-sm shadow-sm"
             style={{
               left: Math.min(Math.max(0, M.left + band * active + band / 2 - 72), width - 150),
               color: viz.ink,

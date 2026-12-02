@@ -12,7 +12,7 @@ import {
 } from "@/lib/sender/templates";
 import { saveMessages, saveProfile, saveSending, sendTestAction, type SettingsState, type TestSendState } from "./actions";
 
-const input = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none";
+const input = "w-full rounded-md border border-neutral-300 bg-surface px-3 py-2 text-base focus:border-primary focus:outline-none";
 const label = "block space-y-1";
 const labelText = "text-sm font-medium";
 const hint = "text-xs text-neutral-500";
@@ -258,7 +258,7 @@ export function MessagesForm({
           <div className="space-y-1">
             <span className={labelText}>Preview</span>
             <div className="rounded-2xl bg-neutral-100 p-3">
-              <p className="max-w-xs whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm shadow-sm">{smsPreview}</p>
+              <p className="max-w-xs whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-surface px-3 py-2 text-sm shadow-sm">{smsPreview}</p>
             </div>
             <p className={`text-xs ${seg.segments > 1 ? "text-amber-700" : "text-neutral-500"}`}>
               {seg.length} characters · {seg.segments} SMS segment{seg.segments > 1 ? "s" : ""}
@@ -292,7 +292,7 @@ export function MessagesForm({
           <div className="space-y-1">
             <span className={labelText}>Preview</span>
             <div className="overflow-hidden rounded-md border border-line">
-              <div className="border-b border-neutral-200 bg-white px-3 py-2 text-sm">
+              <div className="border-b border-neutral-200 bg-surface px-3 py-2 text-sm">
                 <span className="text-neutral-500">From:</span> {businessName}
                 <br />
                 <span className="text-neutral-500">Subject:</span> <span className="font-medium">{email.subject}</span>
@@ -366,7 +366,7 @@ function TestSendPanel({ templates, ownerEmail }: { templates: { smsTemplate: st
         )}
         <button
           disabled={pending}
-          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-50"
+          className="rounded-md border border-neutral-300 bg-surface px-4 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-50"
         >
           {pending ? "Sending…" : "Send test"}
         </button>

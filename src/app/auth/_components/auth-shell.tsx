@@ -7,7 +7,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           <h1 className="text-2xl">{title}</h1>
           {subtitle && <p className="text-sm text-neutral-600">{subtitle}</p>}
         </div>
-        <div className="space-y-5 rounded-md border border-line bg-white p-6">{children}</div>
+        <div className="space-y-5 rounded-md border border-line bg-surface p-6">{children}</div>
         {footer && <p className="text-center text-sm text-neutral-600">{footer}</p>}
       </div>
     </main>
@@ -15,7 +15,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
 }
 
 export const inputClass =
-  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none";
+  "w-full rounded-md border border-neutral-300 bg-surface px-3 py-2 text-base focus:border-primary focus:outline-none";
 export const primaryButton =
   "w-full rounded-md bg-primary px-4 py-2.5 font-medium text-white hover:bg-primary-hover disabled:opacity-50";
 

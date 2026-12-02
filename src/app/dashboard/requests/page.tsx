@@ -33,7 +33,7 @@ export default async function RequestsPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/import"
-            className="inline-flex items-center gap-2 rounded-md border border-primary bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+            className="inline-flex items-center gap-2 rounded-md border border-primary bg-surface px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
           >
             <Icon name="upload" />
             Import CSV
@@ -49,11 +49,11 @@ export default async function RequestsPage() {
       </div>
 
       {requests.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center text-neutral-600">
+        <p className="rounded-lg border border-dashed border-neutral-300 bg-surface p-8 text-center text-neutral-600">
           No customers yet. Add one, import a CSV, or connect the webhook.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-line bg-white">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-neutral-200 text-xs uppercase text-neutral-500">
               <tr>

@@ -100,7 +100,7 @@ export function OverviewView({
       )}
 
       {c.added === 0 && p.added === 0 ? (
-        <div className="rounded-md border border-dashed border-neutral-300 bg-white p-10 text-center">
+        <div className="rounded-md border border-dashed border-neutral-300 bg-surface p-10 text-center">
           <p className="text-base">No customers in the last {period}.</p>
           <p className="mt-1 text-neutral-600">
             <Link href="/dashboard/new" className="text-primary underline">Add a customer</Link>,{" "}

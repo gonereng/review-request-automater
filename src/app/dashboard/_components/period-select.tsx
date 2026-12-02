@@ -14,7 +14,7 @@ export function PeriodSelect({ value, options }: { value: number; options: reado
         value={value}
         disabled={pending}
         onChange={(e) => startTransition(() => router.push(`/dashboard?days=${e.target.value}`))}
-        className="appearance-none rounded border border-line bg-white py-1.5 pr-9 pl-3 text-xs text-neutral-900 focus:border-primary focus:outline-none disabled:opacity-60"
+        className="appearance-none rounded border border-line bg-surface py-1.5 pr-9 pl-3 text-xs text-neutral-900 focus:border-primary focus:outline-none disabled:opacity-60"
       >
         {options.map((d) => (
           <option key={d} value={d}>

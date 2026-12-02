@@ -179,7 +179,7 @@ const faqs = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#0a0908] text-neutral-200 selection:bg-primary/40">
+    <div className="lp-root min-h-screen overflow-x-clip bg-[#0a0908] text-neutral-200 [color-scheme:dark] selection:bg-primary/40">
       {/* Without JavaScript, show everything instead of waiting for scroll reveals. */}
       <noscript>
         <style>{`.lp-reveal{opacity:1!important;transform:none!important;filter:none!important}.lp-grow{transform:none!important}.lp-draw{stroke-dashoffset:0!important}`}</style>

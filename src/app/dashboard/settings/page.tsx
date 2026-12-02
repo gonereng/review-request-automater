@@ -2,6 +2,7 @@ import { getCurrentBusiness } from "@/lib/auth/current-business";
 import { appUrl, requireUser } from "@/lib/auth/session";
 import { countryOptions, timezoneOptions } from "@/lib/business/validation";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT, DEFAULT_SMS_TEMPLATE } from "@/lib/sender/templates";
+import { ThemeSelect } from "@/app/_theme/theme-controls";
 import { MessagesForm, ProfileForm, SendingForm } from "./settings-forms";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
         <h2 className="font-medium">{title}</h2>
         <p className="mt-1 text-sm text-neutral-600">{description}</p>
       </div>
-      <div className="rounded-md border border-line bg-white p-5">{children}</div>
+      <div className="rounded-md border border-line bg-surface p-5">{children}</div>
     </section>
   );
 }
@@ -59,6 +60,10 @@ export default async function SettingsPage() {
           appUrl={appUrl()}
           ownerEmail={user.email}
         />
+      </Section>
+
+      <Section id="appearance" title="Appearance" description="Saved in this browser. System follows your device's light or dark setting.">
+        <ThemeSelect />
       </Section>
     </div>
   );

@@ -46,7 +46,7 @@ export function MetricCard({
   href?: string;
 }) {
   return (
-    <div className="rounded-md border border-line bg-white px-6 py-6">
+    <div className="rounded-md border border-line bg-surface px-6 py-6">
       <div className="flex items-start justify-between gap-4 pb-9">
         <div>
           <div className="mb-2 text-xl leading-tight font-bold tabular-nums">{value}</div>
@@ -70,7 +70,7 @@ export function MetricCard({
 
 export function Panel({ title, action, children, className = "" }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`flex flex-col rounded-md border border-line bg-white ${className}`}>
+    <section className={`flex flex-col rounded-md border border-line bg-surface ${className}`}>
       <div className="flex min-h-[61px] items-center justify-between gap-4 border-b border-line px-6 py-3">
         <h2 className="text-[17.5px] leading-tight">{title}</h2>
         {action}

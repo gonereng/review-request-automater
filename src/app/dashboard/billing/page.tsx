@@ -51,7 +51,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </p>
       )}
 
-      <section className="space-y-4 rounded-md border border-line bg-white p-5">
+      <section className="space-y-4 rounded-md border border-line bg-surface p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-sm text-neutral-600">Status</div>
@@ -96,7 +96,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           const p = PLANS[id];
           const isCurrent = currentPlan === id;
           return (
-            <div key={id} className={`flex flex-col rounded-lg border bg-white p-5 ${isCurrent ? "border-primary" : "border-neutral-200"}`}>
+            <div key={id} className={`flex flex-col rounded-lg border bg-surface p-5 ${isCurrent ? "border-primary" : "border-neutral-200"}`}>
               <div className="flex items-baseline justify-between">
                 <h2 className="text-lg font-semibold">{p.name}</h2>
                 {isCurrent && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">Current plan</span>}

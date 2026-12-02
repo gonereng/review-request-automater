@@ -22,7 +22,7 @@ export default async function UnsubscribePage({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-4 text-zinc-900">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border border-zinc-200 bg-white p-6 text-center">
+      <div className="w-full max-w-sm space-y-4 rounded-lg border border-zinc-200 bg-surface p-6 text-center">
         {done === "1" ? (
           <p>You&apos;re unsubscribed. You won&apos;t get review requests from this business by email anymore.</p>
         ) : done === "0" ? (

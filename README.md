@@ -52,6 +52,16 @@ Things to know:
 
 All motion turns off for visitors who prefer reduced motion, and the content stays visible without JavaScript.
 
+## Light and dark mode
+
+The app (dashboard, sign-in, onboarding) has a light and a dark theme. People switch with the sun/moon button in the top bar, or choose **Light / Dark / System** under Settings → Appearance. The choice is saved in the browser. *System* follows the device setting live, and other open tabs follow along.
+
+How it works:
+- **No flash:** a tiny inline script in `<head>` (`src/app/_theme/theme.ts`) sets `class="dark"` on `<html>` before the page paints.
+- **Mirrored color scales:** in dark mode the Tailwind scales the app uses (neutral, zinc, red, amber, green, sky, …) are mirrored, 50↔950, 100↔900 and so on. Existing classes like `text-neutral-600` or `bg-amber-50 text-amber-800` get the right dark counterpart without per-component `dark:` classes. The mirrored values are generated from Tailwind's palette into `src/app/theme-dark-palette.css` (`npm run gen:dark-palette`).
+- **Surfaces:** cards and panels use the `surface` color (`bg-surface`), so `text-white` on orange buttons stays white. Custom tokens (`line`, `*-subtle`, chart colors) get dark values in `globals.css`.
+- **Exceptions:** the landing page is always dark and keeps the original scales (`.lp-root`). The email preview stays light, because it shows the real email.
+
 ## How intake works
 
 All three sources feed one pipeline, `ingestEvent()` in `src/lib/intake/ingest.ts`:

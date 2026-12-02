@@ -9,7 +9,7 @@ export function ApiKeyGenerator() {
   const [busy, start] = useTransition();
 
   return (
-    <div className="space-y-3 rounded-md border border-line bg-white p-4">
+    <div className="space-y-3 rounded-md border border-line bg-surface p-4">
       <div className="flex flex-wrap gap-2">
         <input
           value={name}

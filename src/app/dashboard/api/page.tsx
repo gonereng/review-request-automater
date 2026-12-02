@@ -36,7 +36,7 @@ export default async function ApiPage() {
       <section className="space-y-3">
         <h2 className="font-medium">API keys</h2>
         {keys.length > 0 && (
-          <ul className="divide-y divide-neutral-100 rounded-md border border-line bg-white">
+          <ul className="divide-y divide-neutral-100 rounded-md border border-line bg-surface">
             {keys.map((k) => (
               <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
                 <div className="min-w-0 flex-1">

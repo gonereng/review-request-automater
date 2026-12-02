@@ -1,18 +1,19 @@
 /**
  * Chart and dashboard colors, from the InApp palette.
  * The two series share the primary hue at two lightness steps; the chart also ships a data-table view.
- * Text never uses series colors — only the ink tokens.
+ * Text never uses series colors — only the ink tokens. Neutral colors are CSS variables so they follow
+ * light/dark mode (globals.css); the orange series colors are the same in both.
  */
 export const viz = {
   sent: "#e66239", // primary
   clicked: "#f5a68c", // primary, lighter step
-  ink: "#171717",
-  inkSecondary: "#525252",
-  grid: "#e5e5e5",
-  baseline: "#d4d4d4",
-  surface: "#ffffff",
-  hoverWash: "#f5f5f5",
-  ringTrack: "#f5f5f5",
+  ink: "var(--viz-ink)",
+  inkSecondary: "var(--viz-ink-secondary)",
+  grid: "var(--viz-grid)",
+  baseline: "var(--viz-baseline)",
+  surface: "var(--color-surface)",
+  hoverWash: "var(--viz-hover)",
+  ringTrack: "var(--viz-ring-track)",
   ringFrom: "#5ee08f",
   ringTo: "#0f8f6f",
 };

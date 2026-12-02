@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/auth/actions";
+import { ThemeToggleButton } from "@/app/_theme/theme-controls";
 import { Icon, type IconName } from "./icon";
 
 /** `also`: other pages that belong to this menu entry, so it stays highlighted there. */
@@ -57,11 +58,11 @@ export function DashboardShell({
   const docked = collapsed ? "lg:-translate-x-full" : "lg:translate-x-0";
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900">
+    <div className="min-h-screen bg-surface text-neutral-900">
       {drawerOpen && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setDrawerOpen(false)} aria-hidden />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-white transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-surface transition-transform duration-200 ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
         } ${docked}`}
       >
@@ -110,11 +111,12 @@ export function DashboardShell({
       </aside>
 
       <div className={`transition-[margin] duration-200 ${collapsed ? "lg:ml-0" : "lg:ml-60"}`}>
-        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-line bg-white px-4">
+        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-line bg-surface px-4">
           <button onClick={toggle} className="grid size-9 place-items-center rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200" aria-label="Toggle sidebar">
             <Icon name="sidebar" />
           </button>
           <div className="flex items-center gap-3">
+            <ThemeToggleButton />
             <span className="hidden max-w-56 truncate text-neutral-500 sm:inline">{email}</span>
             <span className="grid size-9 place-items-center rounded-full bg-primary-subtle font-medium text-primary uppercase" title={email} aria-hidden>
               {email.slice(0, 1)}

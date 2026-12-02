@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addManualEvent, type ManualState } from "../actions";
 
-const input = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none";
+const input = "w-full rounded-md border border-neutral-300 bg-surface px-3 py-2 text-base focus:border-primary focus:outline-none";
 
 export function ManualEntryForm() {
   const [state, action, pending] = useActionState<ManualState, FormData>(addManualEvent, null);
@@ -20,7 +20,7 @@ export function ManualEntryForm() {
   }, [result]);
 
   return (
-    <form ref={formRef} action={action} className="space-y-4 rounded-md border border-line bg-white p-5">
+    <form ref={formRef} action={action} className="space-y-4 rounded-md border border-line bg-surface p-5">
       {result && <ResultBanner result={result} name={state?.customerName} />}
 
       <label className="block space-y-1">

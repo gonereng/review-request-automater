@@ -39,7 +39,7 @@ export function CsvImporter() {
 
   return (
     <div className="space-y-6">
-      <label className="block rounded-lg border-2 border-dashed border-neutral-300 bg-white p-8 text-center hover:border-neutral-400">
+      <label className="block rounded-lg border-2 border-dashed border-neutral-300 bg-surface p-8 text-center hover:border-neutral-400">
         <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         <span className="text-neutral-700">{fileName || "Choose a CSV file"}</span>
         <span className="mt-1 block text-xs text-neutral-500">Up to 2,000 rows</span>
@@ -48,7 +48,7 @@ export function CsvImporter() {
       {busy && <p className="text-sm text-neutral-600">Working…</p>}
 
       {preview && !imported && (
-        <section className="space-y-4 rounded-md border border-line bg-white p-5">
+        <section className="space-y-4 rounded-md border border-line bg-surface p-5">
           {preview.fileErrors.length > 0 ? (
             <ul className="list-inside list-disc text-sm text-red-700">
               {preview.fileErrors.map((e) => (
@@ -93,7 +93,7 @@ export function CsvImporter() {
       )}
 
       {imported?.summary && (
-        <section className="space-y-4 rounded-md border border-line bg-white p-5">
+        <section className="space-y-4 rounded-md border border-line bg-surface p-5">
           <h2 className="font-medium">Import finished</h2>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             {(["scheduled", "skipped", "duplicate", "invalid"] as const).map((k) => (
