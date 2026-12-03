@@ -26,6 +26,8 @@ ARG PUBLIC_APP_URL
 ENV PUBLIC_APP_URL=${PUBLIC_APP_URL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# public/ may be missing from the checkout (git doesn't keep empty folders), but the runtime stage copies it.
+RUN mkdir -p public
 # next/font downloads the Poppins font from Google Fonts here, so the build needs internet access.
 RUN --mount=type=secret,id=ca_cert \
     if [ -f /run/secrets/ca_cert ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca_cert; fi; \
