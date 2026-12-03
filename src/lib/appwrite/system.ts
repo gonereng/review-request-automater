@@ -52,6 +52,17 @@ export async function getBusinessByStripeCustomer(db: TablesDB, customerId: stri
   return res.rows[0] ? rowToBusiness(res.rows[0]) : null;
 }
 
+/** The review widget's public embed key → its business. */
+export async function getBusinessByWidgetKey(db: TablesDB, key: string): Promise<Business | null> {
+  if (!/^[A-Za-z0-9_-]{22}$/.test(key)) return null;
+  const res = await db.listRows({
+    databaseId: DB_ID,
+    tableId: TABLES.businesses,
+    queries: [Query.equal("widgetKey", key), Query.limit(1)],
+  });
+  return res.rows[0] ? rowToBusiness(res.rows[0]) : null;
+}
+
 /** Public review/unsubscribe links carry a random token; this finds the request behind it. */
 export async function findRequestByToken(db: TablesDB, token: string): Promise<ReviewRequest | null> {
   if (!/^[A-Za-z0-9_-]{6,32}$/.test(token)) return null;

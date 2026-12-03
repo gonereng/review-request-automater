@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { AppwriteException, Query, type TablesDB } from "node-appwrite";
-import type { RateLimitStore } from "@/lib/auth/rate-limit";
+import type { RateLimitStore, Window } from "@/lib/auth/rate-limit";
 import { DB_ID, TABLES } from "./server";
 
 /** Grace period before expired counters are deleted. */
@@ -11,13 +11,25 @@ const KEEP_MS = 60 * 60_000;
  * `incrementRowColumn` is atomic and returns the new value, so concurrent requests on different
  * servers each get a distinct count — no read-then-write race.
  */
+// Same ID scheme as before explicit windows existed, so counters in flight keep counting.
+const rowIdFor = (key: string, w: Window) => createHash("sha256").update(`${key}|${w.end - w.start}|${w.start}`).digest("hex").slice(0, 36);
+
 export class AppwriteRateLimitStore implements RateLimitStore {
   constructor(private db: TablesDB) {}
 
-  async hit(key: string, windowMs: number, now: number) {
-    const start = Math.floor(now / windowMs) * windowMs;
-    const resetAt = start + windowMs;
-    const rowId = createHash("sha256").update(`${key}|${windowMs}|${start}`).digest("hex").slice(0, 36);
+  async peek(key: string, window: Window) {
+    try {
+      const row = await this.db.getRow({ databaseId: DB_ID, tableId: TABLES.rateLimits, rowId: rowIdFor(key, window) });
+      return Number(row.count) || 0;
+    } catch (err) {
+      if (err instanceof AppwriteException && err.code === 404) return 0;
+      throw err;
+    }
+  }
+
+  async hit(key: string, window: Window) {
+    const resetAt = window.end;
+    const rowId = rowIdFor(key, window);
 
     const increment = async () => {
       const row = await this.db.incrementRowColumn({ databaseId: DB_ID, tableId: TABLES.rateLimits, rowId, column: "count", value: 1 });

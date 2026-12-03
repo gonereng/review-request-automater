@@ -41,10 +41,14 @@ const schema: Record<string, { name: string; columns: Col[]; indexes: Idx[] }> =
       { type: "bool", key: "cancelAtPeriodEnd", default: false },
       { type: "string", key: "stripeCustomerId", size: 64 },
       { type: "string", key: "stripeSubscriptionId", size: 64 },
+      { type: "string", key: "googlePlaceId", size: 512 },
+      { type: "bool", key: "widgetEnabled", default: false },
+      { type: "string", key: "widgetKey", size: 32 },
     ],
     indexes: [
       { key: "uniq_owner", type: TablesDBIndexType.Unique, columns: ["ownerUserId"] },
       { key: "by_stripe_customer", type: TablesDBIndexType.Key, columns: ["stripeCustomerId"] },
+      { key: "by_widget_key", type: TablesDBIndexType.Key, columns: ["widgetKey"] },
     ],
   },
   [TABLES.apiKeys]: {

@@ -52,6 +52,11 @@ export interface Business extends BillingFields {
   emailBody?: string | null;
   stripeCustomerId?: string | null;
   stripeSubscriptionId?: string | null;
+  /** Google Place ID for the review widget. The only Google data we may store indefinitely. */
+  googlePlaceId?: string | null;
+  widgetEnabled?: boolean;
+  /** Public ID in the widget embed code. */
+  widgetKey?: string | null;
 }
 
 export interface ReviewRequest {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { H2, LegalShell, List, Mail, V } from "@/app/_legal/legal-shell";
+import { H2, H3, LegalShell, List, Mail, V } from "@/app/_legal/legal-shell";
 import { TRIAL } from "@/lib/billing/plans";
 import { operator as o } from "@/lib/legal/operator";
 
@@ -96,6 +96,31 @@ export default function TermsPage() {
         You indemnify us against claims by third parties, including fines and reasonable legal costs, arising from your culpable breach of these
         obligations. We may suspend sending or block access if there are concrete indications of a serious breach; we will inform you and take your
         legitimate interests into account.
+      </p>
+
+      <H3>Review widget and other Google Maps content</H3>
+      <p>
+        The review link generator, the business search and the review widget use Google Maps Platform. By using these features, you agree to be bound by
+        the{" "}
+        <a href="https://maps.google.com/help/terms_maps.html" className="underline" target="_blank" rel="noreferrer">
+          Google Maps/Google Earth Additional Terms of Service
+        </a>{" "}
+        and the{" "}
+        <a href="https://policies.google.com/privacy" className="underline" target="_blank" rel="noreferrer">
+          Google Privacy Policy
+        </a>
+        . If you embed the review widget, you must:
+      </p>
+      <List>
+        <li>embed it only with the code we provide, and not remove, hide, cover or change the Google Maps logo, author names, photos or links it shows;</li>
+        <li>not copy, store, edit or republish the ratings and reviews it shows, for example as text or screenshots on your website;</li>
+        <li>not present the reviews it shows as all of your reviews or as selected by you: Google selects up to 5 reviews and the widget says so;</li>
+        <li>mention the widget in your website&apos;s privacy policy, since visitors&apos; browsers load author photos from Google&apos;s servers.</li>
+      </List>
+      <p>
+        The widget shows only the reviews and ratings Google provides. We don&apos;t control which reviews Google shows, removes or how it orders them.
+        Widget views are limited per month by plan; when the limit is reached, the widget shows only your &quot;Review us on Google&quot; button until the
+        next month.
       </p>
 
       <H2 id="data-processing">8. Your customers&apos; data (data processing)</H2>

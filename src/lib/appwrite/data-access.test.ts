@@ -50,6 +50,7 @@ const SYSTEM_IMPORT_ALLOWED: Record<string, string> = {
   "src/app/api/v1/events/route.ts": "API key → its business",
   "src/app/api/v1/me/route.ts": "API key → its business (key check for integrations)",
   "src/app/onboarding/actions.ts": "creates the user's business",
+  "src/app/api/widget/[key]/route.ts": "public widget embed key → its business",
 };
 
 const NEW_SCOPE_ALLOWED: Record<string, string> = {

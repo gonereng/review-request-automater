@@ -10,6 +10,13 @@ export interface Plan {
   priceMonthly: number; // USD, display only — Stripe is the source of truth for charges
   /** Review requests sent per calendar month (in the business's time zone). */
   monthlyRequests: number;
+  /**
+   * Review widget views per calendar month. Each view is a Google Places API call billed to us
+   * (Place Details Enterprise + Atmosphere: $25 per 1,000 after 1,000 free a month, Dec 2026),
+   * because Google doesn't allow storing reviews. Above the limit the widget shows only the
+   * "Review us on Google" button, which costs nothing.
+   */
+  widgetViews: number;
   features: string[];
 }
 
@@ -19,21 +26,23 @@ export const PLANS: Record<PlanId, Plan> = {
     name: "Starter",
     priceMonthly: 19,
     monthlyRequests: 150,
-    features: ["150 review requests a month", "SMS and email", "Manual entry, CSV import and webhook API", "Conversion dashboard"],
+    widgetViews: 300,
+    features: ["150 review requests a month", "SMS and email", "Manual entry, CSV import and webhook API", "Conversion dashboard", "Website review widget (300 views a month)"],
   },
   pro: {
     id: "pro",
     name: "Pro",
     priceMonthly: 39,
     monthlyRequests: 600,
-    features: ["600 review requests a month", "Everything in Starter", "Priority support"],
+    widgetViews: 800,
+    features: ["600 review requests a month", "Everything in Starter", "Review widget: 800 views a month", "Priority support"],
   },
 };
 
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
 /** Free trial: no card needed. Limited in requests too, because every SMS costs us money. */
-export const TRIAL = { days: 14, requests: 50 };
+export const TRIAL = { days: 14, requests: 50, widgetViews: 100 };
 
 type Env = Record<string, string | undefined>;
 

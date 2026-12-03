@@ -14,6 +14,7 @@ export const PREFILL_KEY = "rra_review_link";
 
 // Place IDs are URL-safe base64-ish tokens: usually "ChIJ…" (27 chars), sometimes much longer.
 const PLACE_ID = /^[A-Za-z0-9_-]{16,512}$/;
+export const isPlaceId = (s: string) => PLACE_ID.test(s);
 const PLACE_PARAMS = ["placeid", "place_id", "query_place_id"];
 
 export function reviewLinkForPlaceId(placeId: string): string {

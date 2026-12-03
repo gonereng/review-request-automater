@@ -142,6 +142,38 @@ Numbers follow customers *added* in the period (a cohort). Appwrite has no GROUP
 
 The request list moved to `/dashboard/requests`.
 
+## Review widget
+
+Businesses can show their Google rating and reviews on their own website: **Dashboard → Review widget** (`/dashboard/widget`) picks the Google listing (search, Place ID or a review link containing one), turns the widget on and gives an embed snippet:
+
+```html
+<div data-review-widget="WIDGET_KEY" data-layout="cards" data-theme="light"></div>
+<script src="https://YOUR-APP/widget.js" defer></script>
+```
+
+Layouts: `cards`, `list`, `badge`. Themes: `light`, `dark`, `auto`. `data-lang` sets the language of Google's text. The script (`public/widget.js`, no build step) renders into a shadow root, so the host site's CSS can't break it, and loads only when the widget scrolls into view.
+
+**How it gets reviews today: Google Places API (New).** `GET /api/widget/<key>` calls Place Details with the field mask `rating,userRatingCount,googleMapsUri,reviews` (`src/lib/reviews/google-places.ts`). Google's rules shape the design:
+
+- **No storing or caching** of ratings or reviews (Maps Platform Terms 3.2.3(b); only Place IDs may be stored). So every widget view is a fresh, billed call ("Place Details Enterprise + Atmosphere", $25 per 1,000 after 1,000 free per month, as of December 2026), and the API responds with `Cache-Control: no-store`.
+- **At most 5 reviews**, chosen and ordered by Google by relevance. The widget shows them unfiltered and says so (Google requires a notice on ordering).
+- **Attribution:** the official Google Maps logo (`public/widget/`, unmodified), each author's name, photo and profile link, a link to each review on Google Maps, "Report review" links, a "Translated by Google" note, and the visit date for places in France.
+
+Cost controls, all of which fall back to **link mode** (just the "Review us on Google" button, no Google call) instead of an error:
+
+| Limit | Where |
+|---|---|
+| Monthly views per plan: trial 100, Starter 300, Pro 800 | `widgetViews` in `src/lib/billing/plans.ts` |
+| 60 loads per visitor IP per 10 minutes | `src/app/api/widget/[key]/route.ts` |
+| Global daily ceiling, default 2000 | `GOOGLE_PLACES_WIDGET_DAILY_LIMIT` |
+| Crawlers (Googlebot renders JavaScript), inactive plans, Google errors | link mode |
+
+The dashboard shows the month's views. "Get a new embed code" rotates the public widget key.
+
+**Later: Google Business Profile API.** `ReviewSource` in `src/lib/reviews/types.ts` is the seam. A Business Profile source (OAuth by the business owner) can return all reviews in the same `WidgetFeed` shape, so the embed script and dashboard stay as they are. Check the Business Profile API's own policies on storing reviews when access is approved; the no-caching rule above is specific to the Places API.
+
+After pulling this change, run the setup again (`npm run setup:appwrite`, or `docker compose run --rm setup` with Docker/Coolify): it adds the `googlePlaceId`, `widgetEnabled` and `widgetKey` columns and the `by_widget_key` index. Set `GOOGLE_PLACES_API_KEY` (and optionally `GOOGLE_PLACES_WIDGET_DAILY_LIMIT`) in your deployment's environment; without the key the widget shows link mode only.
+
 ## Setup
 
 ```bash

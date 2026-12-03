@@ -32,7 +32,7 @@ export const operator = {
   appwriteRegion: "[APPWRITE CLOUD REGION]",
 } as const;
 
-export const LEGAL_LAST_UPDATED = "December 2, 2026";
+export const LEGAL_LAST_UPDATED = "December 3, 2026";
 
 export const isPlaceholder = (value: string) => /^\[.*\]$/.test(value.trim());
 

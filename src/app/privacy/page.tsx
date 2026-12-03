@@ -76,9 +76,13 @@ export default function PrivacyPage() {
           <strong>Theme setting</strong> (local storage, <code>theme</code>): remembers whether you chose light or dark mode. It stays in your browser and is
           never sent to us.
         </li>
+        <li>
+          <strong>Review link</strong> (local storage, <code>rra_review_link</code>): set only when you use our free review link generator, so that sign-up
+          and the template pages can fill in your link. It stays in your browser until you clear it.
+        </li>
       </List>
       <p>
-        Both are strictly necessary for a service you have explicitly requested, so no consent is required (§ 25 (2) no. 2 TDDDG). The related processing
+        All of these are strictly necessary for a service you have explicitly requested, so no consent is required (§ 25 (2) no. 2 TDDDG). The related processing
         is based on Art. 6 (1) (b) and (f) GDPR. We do not use cookies for tracking or advertising.
       </p>
 
@@ -147,9 +151,20 @@ export default function PrivacyPage() {
         </li>
       </List>
 
+      <p>
+        <strong>Google Maps Platform</strong> (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland): our free review link generator
+        and the review widget use the Google Places API. For the business search, our server sends Google the search text you enter; for the review
+        widget, it sends the business&apos;s Google Place ID. We don&apos;t send Google your IP address or other data about you in these requests. Google
+        processes this data under its own responsibility; see the{" "}
+        <a href="https://policies.google.com/privacy" className="underline" target="_blank" rel="noreferrer">
+          Google Privacy Policy
+        </a>
+        .
+      </p>
+
       <H2 id="transfers">9. Transfers outside the EU</H2>
       <p>
-        Some providers (Twilio, Resend and, in some cases, Stripe and Google) are based in the United States or may process data there. Such transfers take
+        Some providers (Twilio, Resend and, in some cases, Stripe and Google, including Google Maps Platform) are based in the United States or may process data there. Such transfers take
         place only where the provider is certified under the EU-U.S. Data Privacy Framework (adequacy decision of the European Commission, Art. 45 GDPR)
         or, if not, on the basis of the EU Standard Contractual Clauses (Art. 46 (2) (c) GDPR) with additional safeguards where necessary. You can ask us
         for a copy of these safeguards.
@@ -171,6 +186,17 @@ export default function PrivacyPage() {
         The business is responsible for having a legal basis to contact its customers (for example their consent). The business can remove requests that
         haven&apos;t been sent and can ask us to delete its data at any time. People who want to exercise their rights regarding this data should contact
         the business; we support the business in answering such requests.
+      </p>
+
+      <H3>Review widget on business websites</H3>
+      <p>
+        Businesses can embed our review widget on their own websites. When a visitor&apos;s browser shows the widget, it loads the widget from our server
+        and asks our server for the business&apos;s current Google rating and reviews, which our server fetches from Google at that moment. We don&apos;t
+        store these reviews. To prevent abuse and to count the business&apos;s monthly widget views, we briefly count requests per IP address (only a hash
+        of the address is stored, and the counter is deleted about one hour after its 10-minute window) and per business per month (without any data
+        about visitors). Profile photos of review authors are loaded by the visitor&apos;s browser directly from Google&apos;s servers, so Google receives
+        the visitor&apos;s IP address; Google&apos;s privacy policy applies to that. The business that embeds the widget decides to use it on its website
+        and should mention it in its own privacy policy.
       </p>
 
       <H2 id="retention">11. How long we keep data</H2>

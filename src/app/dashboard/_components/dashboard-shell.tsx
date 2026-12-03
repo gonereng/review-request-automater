@@ -15,6 +15,7 @@ const sections: { title: string; items: { href: string; label: string; icon: Ico
       { href: "/dashboard", label: "Dashboard", icon: "home" },
       // Add customer and Import CSV are buttons on the Requests page.
       { href: "/dashboard/requests", label: "Requests", icon: "list", also: ["/dashboard/new", "/dashboard/import"] },
+      { href: "/dashboard/widget", label: "Review widget", icon: "star" },
     ],
   },
   {

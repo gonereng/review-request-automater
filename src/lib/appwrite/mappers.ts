@@ -59,6 +59,9 @@ export function rowToBusiness(row: Row): Business {
     cancelAtPeriodEnd: !!row.cancelAtPeriodEnd,
     stripeCustomerId: row.stripeCustomerId ?? null,
     stripeSubscriptionId: row.stripeSubscriptionId ?? null,
+    googlePlaceId: row.googlePlaceId ?? null,
+    widgetEnabled: !!row.widgetEnabled,
+    widgetKey: row.widgetKey ?? null,
   };
 }
 
