@@ -1,29 +1,81 @@
 import Link from "next/link";
+import { COMPETITORS } from "@/lib/marketing/competitors";
+import { INDUSTRIES } from "@/lib/marketing/industries";
 import { Logo } from "./logo";
 
-/** Shared footer for the landing page and the public marketing pages (free tools). */
+type FooterLink = { href: string; label: string };
+
+function Column({ title, links }: { title: string; links: FooterLink[] }) {
+  return (
+    <div>
+      <h2 className="text-xs font-medium tracking-wider text-neutral-300 uppercase">{title}</h2>
+      <ul className="mt-4 space-y-3 text-sm text-neutral-400">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="hover:text-white">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Shared footer for the landing page and the public marketing pages. */
 export function LandingFooter({ signedIn = false }: { signedIn?: boolean }) {
+  const columns: { title: string; links: FooterLink[] }[] = [
+    {
+      title: "Product",
+      links: [
+        { href: "/#features", label: "Features" },
+        { href: "/#how-it-works", label: "How it works" },
+        { href: "/#pricing", label: "Pricing" },
+        { href: "/#faq", label: "FAQ" },
+        { href: "/docs", label: "Docs" },
+      ],
+    },
+    {
+      title: "Free resources",
+      links: [
+        { href: "/tools/google-review-link", label: "Review link generator" },
+        { href: "/templates/review-request", label: "Review request templates" },
+        { href: "/guides/get-more-google-reviews", label: "How to get more reviews" },
+      ],
+    },
+    {
+      title: "Industries",
+      links: INDUSTRIES.map((i) => ({ href: `/for/${i.slug}`, label: i.label })),
+    },
+    {
+      title: "Compare",
+      links: [
+        ...COMPETITORS.map((c) => ({ href: `/alternatives/${c.slug}`, label: `${c.name} alternative` })),
+        { href: "/alternatives", label: "All comparisons" },
+      ],
+    },
+    {
+      title: "Account",
+      links: signedIn
+        ? [{ href: "/dashboard", label: "Dashboard" }]
+        : [
+            { href: "/signup", label: "Start free trial" },
+            { href: "/login", label: "Log in" },
+          ],
+    },
+  ];
+
   return (
     <footer className="relative border-t border-white/10 bg-[#0a0908]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <Logo />
-        <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-neutral-400" aria-label="Footer">
-          <Link href="/#features" className="hover:text-white">Features</Link>
-          <Link href="/#pricing" className="hover:text-white">Pricing</Link>
-          <Link href="/tools/google-review-link" className="hover:text-white">Review link generator</Link>
-          <Link href="/guides/get-more-google-reviews" className="hover:text-white">How to get more reviews</Link>
-          <Link href="/templates/review-request" className="hover:text-white">Templates</Link>
-          <Link href="/for" className="hover:text-white">Industries</Link>
-          <Link href="/alternatives" className="hover:text-white">Compare</Link>
-          <Link href="/docs" className="hover:text-white">Docs</Link>
-          {signedIn ? (
-            <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
-          ) : (
-            <>
-              <Link href="/login" className="hover:text-white">Log in</Link>
-              <Link href="/signup" className="hover:text-white">Sign up</Link>
-            </>
-          )}
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 xl:grid-cols-[1.2fr_4fr]">
+        <div className="max-w-xs">
+          <Logo />
+          <p className="mt-4 text-sm text-neutral-500">Automatic Google review requests by text and email, sent after every job.</p>
+        </div>
+        <nav className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5" aria-label="Footer">
+          {columns.map((c) => (
+            <Column key={c.title} {...c} />
+          ))}
         </nav>
       </div>
       <div className="mx-auto max-w-6xl border-t border-white/[0.06] px-4 py-6 text-xs text-neutral-500 sm:px-6">
