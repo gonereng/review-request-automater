@@ -137,7 +137,7 @@ const reasons: { icon: IconName; title: string; text: string }[] = [
   { icon: "shield", title: "Duplicate-proof", text: "The same job reported twice still sends just one request. No awkward double asks." },
   { icon: "ban", title: "Respects opt-outs", text: "STOP replies and unsubscribes are honored automatically, on every channel." },
   { icon: "send", title: "Test before you send", text: "Write your own wording, preview it live and send yourself a test in one click." },
-  { icon: "percent", title: "Priced for local business", text: `From $${PLANS.starter.priceMonthly}/month, instead of $249+ for an all-in-one suite.` },
+  { icon: "percent", title: "Priced for local business", text: `From $${PLANS.starter.priceMonthly}/month, no contract. You only pay for review requests.` },
 ];
 
 const hubNodes: { icon: IconName; title: string; text: string }[] = [
@@ -149,7 +149,8 @@ const hubNodes: { icon: IconName; title: string; text: string }[] = [
 
 const comparison = {
   us: ["From $19/month, cancel anytime", "Set up in about 5 minutes", "Focused on getting you reviews", "Click-through by staff and service", "Free 14-day trial, no card"],
-  them: ["$249+/month for the full suite", "Lengthy onboarding and setup", "Dozens of features you won't use", "Results buried in big reports", "Often sold on long contracts"],
+  // Kept general on purpose: specific competitor facts belong on /alternatives, where each one is sourced and dated.
+  them: ["Priced as a bundle of many tools", "Often a sales call or demo before you start", "Many features beyond reviews", "Reviews are one part of a bigger dashboard", "Contract terms vary, so check before you sign"],
 };
 
 const faqs = [
@@ -323,7 +324,7 @@ export default async function LandingPage() {
         {/* Comparison */}
         <section className="relative py-24">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <SectionHeader badge="Comparison" title="Why it beats an all-in-one suite" text="You want more reviews, not another platform to learn." />
+            <SectionHeader badge="Comparison" title="Why a focused tool can be the better fit" text="You want more reviews, not another platform to learn." />
             <div className="grid gap-5 md:grid-cols-2">
               {(
                 [
@@ -353,6 +354,12 @@ export default async function LandingPage() {
                 </Reveal>
               ))}
             </div>
+            <p className="mt-8 text-center text-sm text-neutral-400">
+              Comparing specific tools?{" "}
+              <Link href="/alternatives" className="text-primary underline-offset-4 hover:underline">
+                See how we compare with Podium, Birdeye and NiceJob
+              </Link>
+            </p>
           </div>
         </section>
 
