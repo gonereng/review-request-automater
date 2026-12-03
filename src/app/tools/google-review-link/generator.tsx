@@ -4,6 +4,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { useMemo, useState, type FormEvent } from "react";
 import { Icon } from "@/app/dashboard/_components/icon";
+import { CopyButton, ghostButton } from "@/app/_landing/copy-button";
 import { parseReviewInput, PLACE_ID_FINDER, PREFILL_KEY, reviewLinkForPlaceId, REVIEW_INPUT_ERRORS } from "@/lib/tools/review-link";
 
 type Place = { placeId: string; name: string; address: string };
@@ -19,8 +20,6 @@ const QR_MARGIN = 4; // quiet zone in modules, as the QR spec asks for
 
 const input =
   "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white placeholder:text-neutral-500 outline-none transition focus:border-primary/60 focus:bg-white/[0.06]";
-const ghostButton =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/[0.08]";
 
 /** Dark modules of a QR code as one SVG path (1 unit = 1 module). */
 function qrPath(qr: QRCode.QRCode): string {
@@ -37,28 +36,6 @@ function download(href: string, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-}
-
-function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className={ghostButton}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1800);
-        } catch {
-          /* clipboard blocked: the text is selectable */
-        }
-      }}
-    >
-      <Icon name={copied ? "check" : "copy"} />
-      {copied ? "Copied" : label}
-    </button>
-  );
 }
 
 export function ReviewLinkGenerator({ searchEnabled, signedIn }: { searchEnabled: boolean; signedIn: boolean }) {

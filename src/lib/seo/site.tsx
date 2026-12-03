@@ -11,6 +11,8 @@ export function siteUrl(): string {
 export const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/tools/google-review-link", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/guides/get-more-google-reviews", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/templates/review-request", priority: 0.8, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.6, changeFrequency: "monthly" },
   { path: "/docs/integrations/n8n", priority: 0.5, changeFrequency: "monthly" },
   { path: "/signup", priority: 0.5, changeFrequency: "yearly" },

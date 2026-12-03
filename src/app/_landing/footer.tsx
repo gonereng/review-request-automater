@@ -10,7 +10,9 @@ export function LandingFooter({ signedIn = false }: { signedIn?: boolean }) {
         <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-neutral-400" aria-label="Footer">
           <Link href="/#features" className="hover:text-white">Features</Link>
           <Link href="/#pricing" className="hover:text-white">Pricing</Link>
-          <Link href="/tools/google-review-link" className="hover:text-white">Google review link generator</Link>
+          <Link href="/tools/google-review-link" className="hover:text-white">Review link generator</Link>
+          <Link href="/guides/get-more-google-reviews" className="hover:text-white">How to get more reviews</Link>
+          <Link href="/templates/review-request" className="hover:text-white">Templates</Link>
           <Link href="/docs" className="hover:text-white">Docs</Link>
           {signedIn ? (
             <Link href="/dashboard" className="hover:text-white">Dashboard</Link>

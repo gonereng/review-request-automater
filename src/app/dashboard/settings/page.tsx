@@ -62,6 +62,13 @@ export default async function SettingsPage() {
           appUrl={appUrl()}
           ownerEmail={user.email}
         />
+        <p className="mt-3 text-sm text-neutral-600">
+          Need ideas?{" "}
+          <a href="/templates/review-request" target="_blank" className="font-medium text-primary underline underline-offset-2">
+            Browse review request templates
+          </a>{" "}
+          for texts and emails. They use the same placeholders and can be pasted in as they are.
+        </p>
       </Section>
 
       <Section id="appearance" title="Appearance" description="Saved in this browser. System follows your device's light or dark setting.">
