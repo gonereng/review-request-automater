@@ -1,4 +1,6 @@
 import { PLANS, PLAN_IDS, TRIAL } from "@/lib/billing/plans";
+import { COMPETITORS } from "@/lib/marketing/competitors";
+import { INDUSTRIES } from "@/lib/marketing/industries";
 
 export const SITE_NAME = "Review Requests";
 
@@ -13,6 +15,10 @@ export const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "w
   { path: "/tools/google-review-link", priority: 0.9, changeFrequency: "monthly" },
   { path: "/guides/get-more-google-reviews", priority: 0.8, changeFrequency: "monthly" },
   { path: "/templates/review-request", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/for", priority: 0.6, changeFrequency: "monthly" },
+  ...INDUSTRIES.map((i) => ({ path: `/for/${i.slug}`, priority: 0.7, changeFrequency: "monthly" as const })),
+  { path: "/alternatives", priority: 0.6, changeFrequency: "monthly" },
+  ...COMPETITORS.map((c) => ({ path: `/alternatives/${c.slug}`, priority: 0.7, changeFrequency: "monthly" as const })),
   { path: "/docs", priority: 0.6, changeFrequency: "monthly" },
   { path: "/docs/integrations/n8n", priority: 0.5, changeFrequency: "monthly" },
   { path: "/signup", priority: 0.5, changeFrequency: "yearly" },

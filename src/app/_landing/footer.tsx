@@ -13,6 +13,8 @@ export function LandingFooter({ signedIn = false }: { signedIn?: boolean }) {
           <Link href="/tools/google-review-link" className="hover:text-white">Review link generator</Link>
           <Link href="/guides/get-more-google-reviews" className="hover:text-white">How to get more reviews</Link>
           <Link href="/templates/review-request" className="hover:text-white">Templates</Link>
+          <Link href="/for" className="hover:text-white">Industries</Link>
+          <Link href="/alternatives" className="hover:text-white">Compare</Link>
           <Link href="/docs" className="hover:text-white">Docs</Link>
           {signedIn ? (
             <Link href="/dashboard" className="hover:text-white">Dashboard</Link>
